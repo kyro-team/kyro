@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, ScrollView } from 'react-native';
+import { StyleSheet, ScrollView, ImageBackground } from 'react-native';
 import { ScreenContainer } from '../../components/layout/ScreenContainer';
 import { CalendarHeader } from '../../components/calendar/CalendarHeader';
 import { EventBlock } from '../../components/calendar/EventBlock';
@@ -76,32 +76,43 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
   };
 
   return (
-    <ScreenContainer backgroundColor={colors.paperMid} useSafeArea={true} padding={false}>
-      <ScrollView
-        style={styles.scrollView}
-        showsVerticalScrollIndicator={false}
-        bounces={false}
+    <ScreenContainer backgroundColor="transparent" useSafeArea={true} padding={false}>
+      <ImageBackground
+        source={require('../../../assets/paper-texture.jpg')}
+        style={styles.backgroundImage}
+        resizeMode="cover"
       >
-        <CalendarHeader
-          month="November"
-          year={2025}
-          days={days}
-          onDayPress={handleDayPress}
-        />
+        <ScrollView
+          style={styles.scrollView}
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
+          <CalendarHeader
+            month="November"
+            year={2025}
+            days={days}
+            onDayPress={handleDayPress}
+          />
 
-        <EventBlock events={events} />
+          <EventBlock events={events} />
 
-        <SuggestionDrawer
-          suggestions={suggestions}
-          onAddSuggestion={handleAddSuggestion}
-          onDismissSuggestion={handleDismissSuggestion}
-        />
-      </ScrollView>
+          <SuggestionDrawer
+            suggestions={suggestions}
+            onAddSuggestion={handleAddSuggestion}
+            onDismissSuggestion={handleDismissSuggestion}
+          />
+        </ScrollView>
+      </ImageBackground>
     </ScreenContainer>
   );
 };
 
 const styles = StyleSheet.create({
+  backgroundImage: {
+    flex: 1,
+    width: '100%',
+    height: '100%',
+  },
   scrollView: {
     flex: 1,
   },

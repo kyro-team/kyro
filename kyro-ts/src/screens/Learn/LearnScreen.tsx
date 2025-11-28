@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Modal, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Modal, TouchableOpacity, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThisWeekCard } from '../../components/learn/ThisWeekCard';
 import { InsightCard } from '../../components/learn/InsightCard';
@@ -58,7 +58,11 @@ const LearnScreen: React.FC<LearnScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <ImageBackground
+      source={require('../../../assets/paper-texture.jpg')}
+      style={styles.container}
+      resizeMode="cover"
+    >
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         {/* Header */}
         <View style={styles.header}>
@@ -141,7 +145,7 @@ const LearnScreen: React.FC<LearnScreenProps> = ({ navigation }) => {
           </View>
         </View>
       </Modal>
-    </View>
+    </ImageBackground>
   );
 };
 

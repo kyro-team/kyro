@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Animated, ImageBackground } from 'react-native';
 import { SuggestionCard, Suggestion } from './SuggestionCard';
 import { colors, spacing } from '../../theme';
 
@@ -22,34 +22,42 @@ export const SuggestionDrawer: React.FC<SuggestionDrawerProps> = ({
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={toggleExpanded} style={styles.header}>
-        <Text style={styles.title}>Kyro's Calendar Suggestions</Text>
-        {!isExpanded && <Text style={styles.dragText}>Drag to expand</Text>}
-      </TouchableOpacity>
+      <ImageBackground
+        source={require('../../../assets/paper-texture.jpg')}
+        style={styles.backgroundImage}
+        resizeMode="cover"
+      >
+        <TouchableOpacity onPress={toggleExpanded} style={styles.header}>
+          <Text style={styles.title}>Kyro's Calendar Suggestions</Text>
+          {!isExpanded && <Text style={styles.dragText}>Drag to expand</Text>}
+        </TouchableOpacity>
 
-      {isExpanded && (
-        <View style={styles.content}>
-          {suggestions.map((suggestion) => (
-            <SuggestionCard
-              key={suggestion.id}
-              suggestion={suggestion}
-              onAdd={() => onAddSuggestion(suggestion.id)}
-              onDismiss={() => onDismissSuggestion(suggestion.id)}
-            />
-          ))}
-        </View>
-      )}
+        {isExpanded && (
+          <View style={styles.content}>
+            {suggestions.map((suggestion) => (
+              <SuggestionCard
+                key={suggestion.id}
+                suggestion={suggestion}
+                onAdd={() => onAddSuggestion(suggestion.id)}
+                onDismiss={() => onDismissSuggestion(suggestion.id)}
+              />
+            ))}
+          </View>
+        )}
 
-      <View style={styles.dragHandle} />
+        <View style={styles.dragHandle} />
+      </ImageBackground>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.paperMid,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+    overflow: 'hidden',
+  },
+  backgroundImage: {
     paddingTop: spacing.lg,
     paddingHorizontal: spacing.lg,
     paddingBottom: 100,
