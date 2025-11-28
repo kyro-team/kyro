@@ -1,0 +1,118 @@
+import React from 'react';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { GradientBackground } from '../../components/chat/GradientBackground';
+import { ChatBubble } from '../../components/chat/ChatBubble';
+import { PrimaryButton } from '../../components/chat/PrimaryButton';
+import { colors, spacing } from '../../theme';
+
+interface ChatOverviewScreenProps {
+  navigation: any;
+}
+
+const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) => {
+  const activities = [
+    'You went to the park with Jamie.',
+    'You saw Mia and Bruklyn dance.',
+    'You cancelled plans a bit more frequently.',
+    "You watched Sam's spoken word performance.",
+    "You didn't have any rest times on Tuesday and Thursdays",
+    'You went to karaoke with...',
+  ];
+
+  const handleLetsTalk = () => {
+    navigation.navigate('ChatModeSelect');
+  };
+
+  return (
+    <GradientBackground>
+      <SafeAreaView style={styles.container} edges={['top']}>
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.title}>Since we last spoke,</Text>
+
+          <ChatBubble style={styles.bubble}>
+            {activities.map((activity, index) => (
+              <View key={index} style={styles.bulletItem}>
+                <Text style={styles.bullet}>•</Text>
+                <Text style={styles.activityText}>{activity}</Text>
+              </View>
+            ))}
+          </ChatBubble>
+
+          <Text style={styles.subtitle}>
+            Are you ready to talk about{'\n'}your day?
+          </Text>
+
+          <PrimaryButton
+            label="Let's Talk"
+            onPress={handleLetsTalk}
+            style={styles.button}
+          />
+        </ScrollView>
+      </SafeAreaView>
+    </GradientBackground>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  content: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.xl,
+    paddingBottom: 140,
+    gap: spacing.xl,
+  },
+  title: {
+    fontSize: 42,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    lineHeight: 50,
+    marginBottom: spacing.md,
+  },
+  bubble: {
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.xl,
+  },
+  bulletItem: {
+    flexDirection: 'row',
+    marginBottom: spacing.md,
+    alignItems: 'flex-start',
+  },
+  bullet: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginRight: spacing.sm,
+    lineHeight: 24,
+  },
+  activityText: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '400',
+    color: colors.textPrimary,
+    lineHeight: 24,
+  },
+  subtitle: {
+    fontSize: 20,
+    fontWeight: '400',
+    fontStyle: 'italic',
+    color: '#FFFFFF',
+    textAlign: 'center',
+    lineHeight: 28,
+  },
+  button: {
+    alignSelf: 'center',
+    minWidth: 200,
+  },
+});
+
+export default ChatOverviewScreen;

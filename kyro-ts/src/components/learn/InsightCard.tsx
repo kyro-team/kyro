@@ -1,0 +1,63 @@
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import { colors, spacing, radii, shadows } from '../../theme';
+
+interface InsightCardProps {
+  title: string;
+  description: string;
+  accentColor: string;
+}
+
+export const InsightCard: React.FC<InsightCardProps> = ({
+  title,
+  description,
+  accentColor,
+}) => {
+  return (
+    <View style={styles.card}>
+      {/* Colored blob on the left */}
+      <View style={[styles.blob, { backgroundColor: accentColor }]} />
+
+      <View style={styles.content}>
+        <Text style={styles.title}>{title}</Text>
+        <Text style={styles.description}>{description}</Text>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.paperMid,
+    borderRadius: radii.xl,
+    padding: spacing.lg,
+    paddingLeft: 0,
+    marginBottom: spacing.md,
+    flexDirection: 'row',
+    overflow: 'hidden',
+    ...shadows.card,
+  },
+  blob: {
+    width: 80,
+    height: 120,
+    borderTopRightRadius: 60,
+    borderBottomRightRadius: 60,
+    marginRight: spacing.md,
+  },
+  content: {
+    flex: 1,
+    paddingRight: spacing.md,
+  },
+  title: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  description: {
+    fontSize: 14,
+    fontWeight: '400',
+    color: colors.textPrimary,
+    lineHeight: 20,
+  },
+});
