@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../components/chat/GradientBackground';
 import { ChatBubble } from '../../components/chat/ChatBubble';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { colors, spacing } from '../../theme';
@@ -25,7 +24,11 @@ const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) =
   };
 
   return (
-    <GradientBackground>
+    <ImageBackground
+      source={require('../../../assets/reflection_background.png')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <SafeAreaView style={styles.container} edges={['top']}>
         <ScrollView
           style={styles.scrollView}
@@ -54,11 +57,14 @@ const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) =
           />
         </ScrollView>
       </SafeAreaView>
-    </GradientBackground>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

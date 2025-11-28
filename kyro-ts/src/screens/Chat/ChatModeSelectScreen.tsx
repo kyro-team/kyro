@@ -1,7 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { ChoiceButton } from '../../components/chat/ChoiceButton';
 import { colors, spacing } from '../../theme';
@@ -24,7 +23,11 @@ const ChatModeSelectScreen: React.FC<ChatModeSelectScreenProps> = ({ navigation 
   };
 
   return (
-    <GradientBackground>
+    <ImageBackground
+      source={require('../../../assets/reflection_background.png')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.content}>
@@ -36,11 +39,14 @@ const ChatModeSelectScreen: React.FC<ChatModeSelectScreenProps> = ({ navigation 
           </View>
         </View>
       </SafeAreaView>
-    </GradientBackground>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

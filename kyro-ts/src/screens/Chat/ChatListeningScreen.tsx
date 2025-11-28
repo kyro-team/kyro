@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { CircularActionButton } from '../../components/chat/CircularActionButton';
 import { colors, spacing } from '../../theme';
@@ -30,7 +29,11 @@ const ChatListeningScreen: React.FC<ChatListeningScreenProps> = ({ navigation })
   };
 
   return (
-    <GradientBackground>
+    <ImageBackground
+      source={require('../../../assets/chat_loading_background.png')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.content}>
@@ -52,11 +55,14 @@ const ChatListeningScreen: React.FC<ChatListeningScreenProps> = ({ navigation })
           </TouchableOpacity>
         </View>
       </SafeAreaView>
-    </GradientBackground>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

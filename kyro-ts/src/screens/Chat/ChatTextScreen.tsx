@@ -7,10 +7,10 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
+  ImageBackground,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { GradientBackground } from '../../components/chat/GradientBackground';
 import { MessageBubble } from '../../components/chat/MessageBubble';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
 import { FollowUpButtons } from '../../components/chat/FollowUpButtons';
@@ -87,7 +87,11 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <GradientBackground>
+    <ImageBackground
+      source={require('../../../assets/chat_loading_background.png')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <SafeAreaView style={styles.container} edges={['top']}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -143,11 +147,14 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
           />
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </GradientBackground>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },

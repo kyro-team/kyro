@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { LoadingBar } from '../../components/chat/LoadingBar';
 import { colors, spacing } from '../../theme';
@@ -25,7 +24,11 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) =
   };
 
   return (
-    <GradientBackground>
+    <ImageBackground
+      source={require('../../../assets/chat_loading_background.png')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.content}>
@@ -33,11 +36,14 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) =
           <LoadingBar progress={0.6} animated={true} />
         </View>
       </SafeAreaView>
-    </GradientBackground>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
