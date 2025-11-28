@@ -5,7 +5,7 @@ import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { MicButton } from '../../components/chat/MicButton';
 import { CircularActionButton } from '../../components/chat/CircularActionButton';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ChatMicReadyScreenProps {
   navigation: any;
@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 42,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     lineHeight: 50,
     marginTop: spacing.xxxl,
@@ -85,6 +86,7 @@ const styles = StyleSheet.create({
   typeLink: {
     fontSize: 16,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
     textAlign: 'center',
     textDecorationLine: 'underline',

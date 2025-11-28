@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { KyroScoreBadge } from '../plan/KyroScoreBadge';
-import { colors, spacing, radii, shadows } from '../../theme';
+import { colors, spacing, radii, shadows, FONT_FAMILIES } from '../../theme';
 
 interface ThisWeekCardProps {
   dateRange: string;
@@ -80,18 +80,21 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   dateRange: {
     fontSize: 14,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   scrollHint: {
     fontSize: 14,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     opacity: 0.7,
     marginBottom: spacing.xl,
@@ -107,6 +110,7 @@ const styles = StyleSheet.create({
   kyroTitle: {
     fontSize: 12,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     letterSpacing: 1,
     marginBottom: spacing.md,
@@ -122,6 +126,7 @@ const styles = StyleSheet.create({
   scoreDescription: {
     fontSize: 14,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 20,
     marginBottom: spacing.sm,
@@ -132,11 +137,13 @@ const styles = StyleSheet.create({
   scoreChange: {
     fontSize: 14,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
   },
   calculatedLink: {
     fontSize: 14,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.primaryTeal,
     textDecorationLine: 'underline',
   },
@@ -168,12 +175,14 @@ const styles = StyleSheet.create({
   greenZoneTitle: {
     fontSize: 20,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   greenZoneDescription: {
     fontSize: 14,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 20,
     marginBottom: spacing.md,
@@ -181,6 +190,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontSize: 14,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
     lineHeight: 20,
   },

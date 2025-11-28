@@ -5,7 +5,7 @@ import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { ChatBubble } from '../../components/chat/ChatBubble';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ChatReflectionScreenProps {
   navigation: any;
@@ -90,6 +90,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 42,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.xl,
   },
@@ -103,6 +104,7 @@ const styles = StyleSheet.create({
   reflectionText: {
     fontSize: 16,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 24,
   },
@@ -114,6 +116,7 @@ const styles = StyleSheet.create({
   questionText: {
     fontSize: 18,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
     lineHeight: 26,
   },

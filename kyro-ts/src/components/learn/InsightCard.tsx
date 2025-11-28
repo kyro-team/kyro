@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, radii, shadows } from '../../theme';
+import { colors, spacing, radii, shadows, FONT_FAMILIES } from '../../theme';
 
 interface InsightCardProps {
   title: string;
@@ -51,12 +51,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   description: {
     fontSize: 14,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 20,
   },

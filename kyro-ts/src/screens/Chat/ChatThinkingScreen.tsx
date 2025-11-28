@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '../../components/chat/BackButton';
 import { LoadingBar } from '../../components/chat/LoadingBar';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ChatThinkingScreenProps {
   navigation: any;
@@ -57,6 +57,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 42,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     textAlign: 'center',
   },

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, radii, shadows } from '../../theme';
+import { colors, spacing, radii, shadows, FONT_FAMILIES } from '../../theme';
 
 interface Suggestion {
   id: string;
@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 28,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
@@ -72,6 +73,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 18,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
@@ -96,6 +98,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 14,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 20,
   },
@@ -108,6 +111,7 @@ const styles = StyleSheet.create({
   addButtonText: {
     fontSize: 14,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.paperLight,
   },
 });

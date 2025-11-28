@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { CircularActionButton } from '../../components/chat/CircularActionButton';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ChatAnythingElseScreenProps {
   navigation: any;
@@ -69,6 +69,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 42,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     lineHeight: 50,
     marginTop: spacing.xxxl * 3,
@@ -83,6 +84,7 @@ const styles = StyleSheet.create({
   typeLink: {
     fontSize: 16,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
     textAlign: 'center',
     textDecorationLine: 'underline',

@@ -5,7 +5,7 @@ import { ThisWeekCard } from '../../components/learn/ThisWeekCard';
 import { InsightCard } from '../../components/learn/InsightCard';
 import { SuggestionList } from '../../components/learn/SuggestionList';
 import { LearnMoreCarousel } from '../../components/learn/LearnMoreCarousel';
-import { colors, spacing, radii } from '../../theme';
+import { colors, spacing, radii, FONT_FAMILIES } from '../../theme';
 
 interface LearnScreenProps {
   navigation: any;
@@ -164,6 +164,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
   scrollView: {
@@ -192,12 +193,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
   modalDescription: {
     fontSize: 16,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 24,
     marginBottom: spacing.md,
@@ -212,6 +215,7 @@ const styles = StyleSheet.create({
   okButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.paperLight,
   },
 });

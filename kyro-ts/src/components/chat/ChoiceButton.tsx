@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, borderRadius, shadows } from '../../theme';
+import { colors, spacing, borderRadius, shadows, FONT_FAMILIES } from '../../theme';
 
 interface ChoiceButtonProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 20,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
   },
 });

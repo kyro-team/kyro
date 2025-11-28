@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, ImageBackground } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatBubble } from '../../components/chat/ChatBubble';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ChatOverviewScreenProps {
   navigation: any;
@@ -80,6 +80,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 42,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     lineHeight: 50,
     marginBottom: spacing.md,
@@ -96,6 +97,7 @@ const styles = StyleSheet.create({
   bullet: {
     fontSize: 20,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginRight: spacing.sm,
     lineHeight: 24,
@@ -104,12 +106,14 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 16,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 24,
   },
   subtitle: {
     fontSize: 20,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     fontStyle: 'italic',
     color: '#FFFFFF',
     textAlign: 'center',

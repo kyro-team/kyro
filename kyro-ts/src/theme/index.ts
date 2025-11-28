@@ -15,7 +15,7 @@ export * from './shadows';
 
 import { COLORS } from './colors';
 import { GRADIENTS } from './gradients';
-import { FONT_SIZES, FONT_WEIGHTS, LINE_HEIGHTS, LETTER_SPACING, TEXT_STYLES } from './typography';
+import { FONT_FAMILIES, FONT_SIZES, FONT_WEIGHTS, LINE_HEIGHTS, LETTER_SPACING, TEXT_STYLES } from './typography';
 import { SPACING, SPACING_PATTERNS } from './spacing';
 import { RADII, COMPONENT_RADII } from './radii';
 import { SHADOWS } from './shadows';

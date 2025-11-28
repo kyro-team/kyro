@@ -5,6 +5,14 @@
 
 import { COLORS } from './colors';
 
+export const FONT_FAMILIES = {
+  dmSansRegular: 'DMSans_400Regular',
+  dmSansMedium: 'DMSans_500Medium',
+  dmSansSemiBold: 'DMSans_600SemiBold',
+  dmSansBold: 'DMSans_700Bold',
+  dmSansBlack: 'DMSans_900Black',
+} as const;
+
 export const FONT_SIZES = {
   display: 34,
   h1: 28,
@@ -41,58 +49,58 @@ export const LETTER_SPACING = {
 export const TEXT_STYLES = {
   display: {
     fontSize: FONT_SIZES.display,
-    fontWeight: FONT_WEIGHTS.black,
+    fontFamily: FONT_FAMILIES.dmSansBlack,
     color: COLORS.darkBrown,
     letterSpacing: LETTER_SPACING.tight,
   },
 
   heading1: {
     fontSize: FONT_SIZES.h1,
-    fontWeight: FONT_WEIGHTS.bold,
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: COLORS.darkBrown,
   },
 
   heading2: {
     fontSize: FONT_SIZES.h2,
-    fontWeight: FONT_WEIGHTS.bold,
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: COLORS.darkBrown,
   },
 
   heading3: {
     fontSize: FONT_SIZES.h3,
-    fontWeight: FONT_WEIGHTS.semiBold,
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: COLORS.darkBrown,
     lineHeight: LINE_HEIGHTS.relaxed,
   },
 
   body: {
     fontSize: FONT_SIZES.body,
-    fontWeight: FONT_WEIGHTS.regular,
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: COLORS.darkBrown,
     lineHeight: LINE_HEIGHTS.normal,
   },
 
   bodyBold: {
     fontSize: FONT_SIZES.bodySmall,
-    fontWeight: FONT_WEIGHTS.bold,
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: COLORS.darkBrown,
   },
 
   button: {
     fontSize: FONT_SIZES.body,
-    fontWeight: FONT_WEIGHTS.bold,
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: COLORS.darkBrown,
   },
 
   caption: {
     fontSize: FONT_SIZES.caption,
-    fontWeight: FONT_WEIGHTS.regular,
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: COLORS.text.muted,
   },
 
   navLabel: {
     fontSize: FONT_SIZES.tiny,
-    fontWeight: FONT_WEIGHTS.bold,
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: COLORS.darkBrown,
     letterSpacing: LETTER_SPACING.wide,
   },

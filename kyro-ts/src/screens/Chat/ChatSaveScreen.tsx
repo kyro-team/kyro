@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ChatSaveScreenProps {
   navigation: any;
@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 42,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     lineHeight: 50,
     textAlign: 'center',
@@ -89,6 +90,7 @@ const styles = StyleSheet.create({
   privacyText: {
     fontSize: 14,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     fontStyle: 'italic',
     color: '#FFFFFF',
     textAlign: 'center',

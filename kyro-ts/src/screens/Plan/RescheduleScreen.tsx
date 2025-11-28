@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from '
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface RescheduleScreenProps {
   navigation: any;
@@ -198,6 +198,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
   spacer: {
@@ -212,12 +213,14 @@ const styles = StyleSheet.create({
   eventTitle: {
     fontSize: 28,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   eventSubtitle: {
     fontSize: 16,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textSecondary,
     marginBottom: spacing.xl,
   },
@@ -253,11 +256,13 @@ const styles = StyleSheet.create({
   timelineText: {
     fontSize: 14,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
   },
   timelineTextActive: {
     color: colors.paperLight,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
   },
   timelineConnector: {
     width: 2,
@@ -272,6 +277,7 @@ const styles = StyleSheet.create({
   pickerLabel: {
     fontSize: 16,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
@@ -289,6 +295,7 @@ const styles = StyleSheet.create({
   pickerButtonText: {
     fontSize: 16,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
   },
   confirmButton: {
@@ -309,6 +316,7 @@ const styles = StyleSheet.create({
   confirmButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.paperLight,
   },
 });

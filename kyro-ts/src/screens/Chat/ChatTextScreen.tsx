@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { MessageBubble } from '../../components/chat/MessageBubble';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
 import { FollowUpButtons } from '../../components/chat/FollowUpButtons';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface Message {
   id: string;
@@ -174,6 +174,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     flex: 1,
     marginLeft: spacing.md,
@@ -208,6 +209,7 @@ const styles = StyleSheet.create({
   speakInsteadText: {
     fontSize: 16,
     fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
     textDecorationLine: 'underline',
   },

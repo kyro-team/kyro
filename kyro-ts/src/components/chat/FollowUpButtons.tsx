@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { colors, spacing, shadows } from '../../theme';
+import { colors, spacing, shadows, FONT_FAMILIES } from '../../theme';
 
 interface FollowUpButtonsProps {
   onYes: () => void;
@@ -51,11 +51,13 @@ const styles = StyleSheet.create({
   yesButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
   },
   noButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: '#FFFFFF',
   },
 });

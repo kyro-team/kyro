@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../components/chat/GradientBackground';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { ChatStackParamList } from '../../navigation/ChatNavigator';
 
@@ -71,6 +71,7 @@ const styles = StyleSheet.create({
   message: {
     fontSize: 42,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     textAlign: 'center',
     lineHeight: 50,

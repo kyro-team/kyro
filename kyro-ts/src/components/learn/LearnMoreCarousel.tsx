@@ -8,7 +8,7 @@ import {
   Modal,
   ImageSourcePropType,
 } from 'react-native';
-import { colors, spacing, radii, shadows } from '../../theme';
+import { colors, spacing, radii, shadows, FONT_FAMILIES } from '../../theme';
 
 interface LearnMoreItem {
   id: string;
@@ -136,6 +136,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 28,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
     paddingHorizontal: spacing.lg,
@@ -163,6 +164,7 @@ const styles = StyleSheet.create({
   abbreviationText: {
     fontSize: 64,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: 'rgba(0, 0, 0, 0.15)',
   },
   cardContent: {
@@ -171,6 +173,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: 16,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     textAlign: 'center',
     lineHeight: 20,
@@ -194,12 +197,14 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 24,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
   modalDescription: {
     fontSize: 16,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 24,
     marginBottom: spacing.md,
@@ -214,6 +219,7 @@ const styles = StyleSheet.create({
   okButtonText: {
     fontSize: 16,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.paperLight,
   },
 });

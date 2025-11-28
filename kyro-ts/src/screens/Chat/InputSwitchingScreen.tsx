@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { ChatStackParamList } from '../../navigation/ChatNavigator';
 
@@ -77,6 +77,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 48,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
     lineHeight: 56,
@@ -84,6 +85,7 @@ const styles = StyleSheet.create({
   subtext: {
     fontSize: 18,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     fontStyle: 'italic',
     color: colors.textPrimary,
     lineHeight: 28,

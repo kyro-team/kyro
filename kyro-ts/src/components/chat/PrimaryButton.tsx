@@ -1,6 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors, spacing, shadows } from '../../theme';
+import { colors, spacing, shadows, FONT_FAMILIES } from '../../theme';
 
 interface PrimaryButtonProps {
   label: string;
@@ -58,6 +58,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 18,
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
   },
   primaryLabel: {
     color: '#FFFFFF',
