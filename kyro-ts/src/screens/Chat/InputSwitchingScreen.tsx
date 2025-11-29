@@ -1,7 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated } from 'react-native';
+import { View, Text, StyleSheet, Animated, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -42,7 +41,11 @@ const InputSwitchingScreen: React.FC = () => {
   };
 
   return (
-    <GradientBackground>
+    <ImageBackground
+      source={require('../../../assets/chat_loading_background.png')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
         <Animated.View
@@ -59,20 +62,22 @@ const InputSwitchingScreen: React.FC = () => {
           </Text>
         </Animated.View>
       </SafeAreaView>
-    </GradientBackground>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
   content: {
     flex: 1,
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
-    paddingBottom: 200,
   },
   heading: {
     fontSize: 48,
@@ -81,6 +86,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginBottom: spacing.md,
     lineHeight: 56,
+    textAlign: 'center',
   },
   subtext: {
     fontSize: 18,
@@ -89,6 +95,7 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
     color: colors.textPrimary,
     lineHeight: 28,
+    textAlign: 'center',
   },
 });
 

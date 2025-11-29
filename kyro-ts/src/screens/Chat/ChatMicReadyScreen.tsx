@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center', // Aligns all buttons to center vertically
     justifyContent: 'center',
-    gap: 48, // TWEAK: Horizontal spacing between buttons (40 = closer, 56 = wider)
+    gap: spacing.md, // TWEAK: Horizontal spacing between buttons (40 = closer, 56 = wider)
   },
 
   // Mic button wrapper - ensures mic button stays centered as visual anchor
