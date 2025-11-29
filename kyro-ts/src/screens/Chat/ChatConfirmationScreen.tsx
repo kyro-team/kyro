@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { GradientBackground } from '../../components/chat/GradientBackground';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -40,7 +39,11 @@ const ChatConfirmationScreen: React.FC = () => {
   };
 
   return (
-    <GradientBackground>
+    <ImageBackground
+      source={require('../../../assets/chat_loading_background.png')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.content}>
           <Text style={styles.message}>{getMessage()}</Text>
@@ -52,11 +55,14 @@ const ChatConfirmationScreen: React.FC = () => {
           />
         </View>
       </SafeAreaView>
-    </GradientBackground>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
@@ -66,7 +72,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     gap: spacing.xl,
-    paddingBottom: 200,
   },
   message: {
     fontSize: 42,
