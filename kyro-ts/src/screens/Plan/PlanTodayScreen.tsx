@@ -40,44 +40,52 @@ const EVENTS = [
 
 const PlanTodayScreen: React.FC<PlanTodayScreenProps> = ({ navigation }) => {
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.title}>TODAY</Text>
-          <Text style={styles.date}>November 25th ›</Text>
-        </View>
+    <ImageBackground
+      source={require('../../../assets/paper-texture.jpg')}
+      style={styles.background}
+      resizeMode="cover"
+    >
+      <View style={styles.container}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.title}>TODAY</Text>
+            <Text style={styles.date}>November 25th ›</Text>
+          </View>
 
-        {/* Events List */}
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {EVENTS.map((event, index) => (
-            <View key={event.id}>
-              <EventCard
-                time={event.time}
-                title={event.title}
-                location={event.location}
-                kyroScore={event.kyroScore}
-                reflect={event.reflect}
-                warning={event.warning}
-              />
-              {/* Teal Divider (except after last card) */}
-              {index < EVENTS.length - 1 && <View style={styles.divider} />}
-            </View>
-          ))}
-        </ScrollView>
-      </SafeAreaView>
-    </View>
+          {/* Events List */}
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {EVENTS.map((event, index) => (
+              <View key={event.id}>
+                <EventCard
+                  time={event.time}
+                  title={event.title}
+                  location={event.location}
+                  kyroScore={event.kyroScore}
+                  reflect={event.reflect}
+                  warning={event.warning}
+                />
+                {/* Teal Divider (except after last card) */}
+                {index < EVENTS.length - 1 && <View style={styles.divider} />}
+              </View>
+            ))}
+          </ScrollView>
+        </SafeAreaView>
+      </View>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: colors.paperLight,
   },
   safeArea: {
     flex: 1,
