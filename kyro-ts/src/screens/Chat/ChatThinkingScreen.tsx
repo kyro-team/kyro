@@ -1,15 +1,37 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '../../components/chat/BackButton';
 import { LoadingBar } from '../../components/chat/LoadingBar';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
+const STATUS_STEPS = [
+  { text: 'Interesting...', progress: 0.33 },
+  { text: 'Processing...', progress: 0.66 },
+  { text: 'Thinking...', progress: 1 },
+];
+
 interface ChatThinkingScreenProps {
   navigation: any;
 }
 
 const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) => {
+  const [progress, setProgress] = useState(0);
+  const [statusText, setStatusText] = useState(STATUS_STEPS[0].text);
+
+  useEffect(() => {
+    const timers = STATUS_STEPS.map((step, index) =>
+      setTimeout(() => {
+        setStatusText(step.text);
+        setProgress(step.progress);
+      }, index * 1000)
+    );
+
+    return () => {
+      timers.forEach(clearTimeout);
+    };
+  }, []);
+
   useEffect(() => {
     // Simulate processing time then navigate to reflection
     const timer = setTimeout(() => {
@@ -32,8 +54,8 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) =
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.content}>
-          <Text style={styles.title}>Interesting...</Text>
-          <LoadingBar progress={0.6} animated={true} />
+          <Text style={styles.title}>{statusText}</Text>
+          <LoadingBar progress={progress} animated={true} />
         </View>
       </SafeAreaView>
     </ImageBackground>
