@@ -11,6 +11,7 @@ import ChatSaveScreen from '../screens/Chat/ChatSaveScreen';
 import ChatConfirmationScreen from '../screens/Chat/ChatConfirmationScreen';
 import ChatTextScreen from '../screens/Chat/ChatTextScreen';
 import InputSwitchingScreen from '../screens/Chat/InputSwitchingScreen';
+import ViewReflectionScreen from '../screens/Chat/ViewReflectionScreen';
 
 export type ChatStackParamList = {
   ChatOverview: undefined;
@@ -24,6 +25,7 @@ export type ChatStackParamList = {
   ChatConfirmation: { action: 'deleted' | 'saved' };
   ChatText: undefined;
   InputSwitching: { mode: 'chat' | 'speech' };
+  ViewReflection: undefined;
 };
 
 const Stack = createStackNavigator<ChatStackParamList>();
@@ -52,6 +54,7 @@ export const ChatNavigator: React.FC = () => {
       <Stack.Screen name="ChatConfirmation" component={ChatConfirmationScreen} />
       <Stack.Screen name="ChatText" component={ChatTextScreen} />
       <Stack.Screen name="InputSwitching" component={InputSwitchingScreen} />
+      <Stack.Screen name="ViewReflection" component={ViewReflectionScreen} />
     </Stack.Navigator>
   );
 };

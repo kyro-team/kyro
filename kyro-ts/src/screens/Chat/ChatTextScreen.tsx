@@ -131,13 +131,6 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
             <FollowUpButtons onYes={handleYes} onNo={handleNo} />
           )}
 
-          {/* Speak Instead button */}
-          {(mode === 'intro' || mode === 'followup') && (
-            <TouchableOpacity onPress={handleSpeakInstead} style={styles.speakInsteadButton}>
-              <Text style={styles.speakInsteadText}>Speak Instead</Text>
-            </TouchableOpacity>
-          )}
-
           {/* Input Bar */}
           <ChatInputBar
             value={input}
@@ -199,19 +192,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
-  },
-  speakInsteadButton: {
-    alignSelf: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  speakInsteadText: {
-    fontSize: 16,
-    fontWeight: '500',
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: colors.textPrimary,
-    textDecorationLine: 'underline',
   },
 });
 

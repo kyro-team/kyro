@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, ImageBackground } from 'react-native';
+import React from 'react';
+import { View, Text, StyleSheet, ImageBackground, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -13,29 +14,30 @@ const ChatConfirmationScreen: React.FC = () => {
   const route = useRoute<ChatConfirmationScreenRouteProp>();
   const action = route.params?.action || 'deleted';
 
-  useEffect(() => {
-    // Auto-dismiss after 3 seconds
-    const timer = setTimeout(() => {
-      navigation.navigate('Home' as never);
-    }, 3000);
+  const handleView = () => {
+    navigation.navigate('ViewReflection' as never);
+  };
 
-    return () => clearTimeout(timer);
-  }, [navigation]);
-
-  const handleUndo = () => {
-    // Go back to the save screen
-    navigation.goBack();
+  const handleHome = () => {
+    navigation.navigate('Home' as never);
   };
 
   const getMessage = () => {
-    switch (action) {
-      case 'deleted':
-        return 'Reflection\ndeleted!';
-      case 'saved':
-        return 'Reflection\nsaved!';
-      default:
-        return 'Done!';
-    }
+    return action === 'saved' ? 'Reflection stored!' : 'Reflection deleted!';
+  };
+
+  const getSubMessage = () => {
+    return action === 'saved'
+      ? 'Your thoughts have been safely preserved.'
+      : 'This reflection has been removed.';
+  };
+
+  const getIcon = () => {
+    return action === 'saved' ? 'checkmark-circle' : 'close-circle';
+  };
+
+  const getIconColor = () => {
+    return action === 'saved' ? '#157B7B' : '#C17B5E';
   };
 
   return (
@@ -44,15 +46,38 @@ const ChatConfirmationScreen: React.FC = () => {
       style={styles.background}
       resizeMode="cover"
     >
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
         <View style={styles.content}>
+          <View style={styles.iconContainer}>
+            <Ionicons
+              name={getIcon() as any}
+              size={80}
+              color={getIconColor()}
+            />
+          </View>
+
           <Text style={styles.message}>{getMessage()}</Text>
-          <PrimaryButton
-            label="Undo"
-            onPress={handleUndo}
-            variant="secondary"
-            style={styles.button}
-          />
+          <Text style={styles.subMessage}>{getSubMessage()}</Text>
+
+          <View style={styles.buttonsContainer}>
+            {action === 'saved' && (
+              <PrimaryButton
+                label="View reflection"
+                onPress={handleView}
+                variant="primary"
+                style={styles.primaryButton}
+              />
+            )}
+
+            <TouchableOpacity
+              onPress={handleHome}
+              style={styles.homeButton}
+            >
+              <Text style={styles.homeButtonText}>
+                {action === 'saved' ? 'Back to home' : 'Go to home'}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </SafeAreaView>
     </ImageBackground>
@@ -70,19 +95,46 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    gap: spacing.xl,
+    paddingHorizontal: spacing.xl,
+  },
+  iconContainer: {
+    marginBottom: spacing.lg,
   },
   message: {
-    fontSize: 42,
+    fontSize: 38,
     fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     textAlign: 'center',
-    lineHeight: 50,
+    marginBottom: spacing.sm,
   },
-  button: {
-    minWidth: 180,
+  subMessage: {
+    fontSize: 16,
+    fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: spacing.xxxl,
+    maxWidth: '80%',
+  },
+  buttonsContainer: {
+    width: '100%',
+    gap: spacing.md,
+    alignItems: 'center',
+  },
+  primaryButton: {
+    minWidth: 220,
+  },
+  homeButton: {
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+  },
+  homeButtonText: {
+    fontSize: 16,
+    fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textSecondary,
+    textAlign: 'center',
   },
 });
 

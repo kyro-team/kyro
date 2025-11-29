@@ -13,51 +13,80 @@ export const FollowUpButtons: React.FC<FollowUpButtonsProps> = ({
 }) => {
   return (
     <View style={styles.container}>
-      <TouchableOpacity onPress={onYes} style={[styles.button, styles.yesButton]}>
-        <Text style={styles.yesButtonText}>Yes!</Text>
-      </TouchableOpacity>
-      <TouchableOpacity onPress={onNo} style={[styles.button, styles.noButton]}>
-        <Text style={styles.noButtonText}>No, log this.</Text>
-      </TouchableOpacity>
+      <View style={styles.segmentedButtonContainer}>
+        <TouchableOpacity
+          onPress={onYes}
+          style={styles.yesButton}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.yesButtonText}>Yes!</Text>
+        </TouchableOpacity>
+
+        <View style={styles.divider} />
+
+        <TouchableOpacity
+          onPress={onNo}
+          style={styles.noButton}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.noButtonText}>No, that's all.</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    gap: spacing.md,
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.sm,
   },
-  button: {
-    flex: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
+  segmentedButtonContainer: {
+    flexDirection: 'row',
+    height: 56,
+    borderRadius: 38,
     borderWidth: 2,
-    ...shadows.medium,
+    borderColor: '#F5F0E6',
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   yesButton: {
-    backgroundColor: colors.paperLight,
-    borderColor: colors.textPrimary,
+    flex: 1,
+    backgroundColor: '#EAE3D2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  divider: {
+    width: 1,
+    backgroundColor: '#F5F0E6',
+    opacity: 0.5,
   },
   noButton: {
-    backgroundColor: '#308B85',
-    borderColor: colors.textPrimary,
+    flex: 1.2,
+    backgroundColor: '#157B7B',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
   },
   yesButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: '#3B2418',
+    textAlign: 'center',
+    lineHeight: 18,
   },
   noButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
+    fontSize: 14,
+    fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: '#FFFFFF',
+    textAlign: 'center',
+    lineHeight: 18,
   },
 });

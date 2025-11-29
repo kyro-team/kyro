@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, StyleSheet, Dimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GradientBackground } from '../../components/chat/GradientBackground';
 import { BackButton } from '../../components/chat/BackButton';
@@ -55,15 +55,11 @@ const ChatMicReadyScreen: React.FC<ChatMicReadyScreenProps> = ({ navigation }) =
                 <MicButton onPress={handleStartRecording} />
               </View>
 
-              {/* Check button (right) */}
-              <CircularActionButton icon="checkmark" onPress={() => {}} />
+              {/* Check button (right) - disabled state */}
+              <View style={styles.disabledButton}>
+                <CircularActionButton icon="checkmark" onPress={() => {}} />
+              </View>
             </View>
-
-            {/* "Type Instead" link - positioned below mic button with breathing room */}
-            {/* TWEAK: Adjust marginTop (line 123) to move link closer (20) or further (32) from buttons */}
-            <TouchableOpacity onPress={handleTypeInstead} style={styles.typeLinkContainer}>
-              <Text style={styles.typeLink}>Type Instead</Text>
-            </TouchableOpacity>
           </View>
         </View>
       </SafeAreaView>
@@ -127,22 +123,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
 
-  // "Type Instead" link container - positioned below buttons with proper breathing room
-  typeLinkContainer: {
-    marginTop: 28, // TWEAK: Spacing from buttons (20 = closer, 36 = further)
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-  },
-
-  // "Type Instead" link text styling
-  typeLink: {
-    fontSize: 16, // TWEAK: Adjust font size (14-18)
-    fontWeight: '600',
-    fontFamily: FONT_FAMILIES.dmSansSemiBold, // TWEAK: dmSansMedium (500) for lighter
-    color: colors.textPrimary,
-    textAlign: 'center',
-    textDecorationLine: 'underline',
-    letterSpacing: 0.2, // Slight spacing for readability
+  // Disabled button wrapper - makes button appear non-clickable
+  disabledButton: {
+    opacity: 0.4,
+    pointerEvents: 'none',
   },
 });
 
