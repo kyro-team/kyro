@@ -1,5 +1,5 @@
 import React from 'react';
-import { createStackNavigator } from '@react-navigation/stack';
+import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
 import ChatOverviewScreen from '../screens/Chat/ChatOverviewScreen';
 import ChatModeSelectScreen from '../screens/Chat/ChatModeSelectScreen';
 import ChatMicReadyScreen from '../screens/Chat/ChatMicReadyScreen';
@@ -36,11 +36,33 @@ export const ChatNavigator: React.FC = () => {
       screenOptions={{
         headerShown: false,
         cardStyle: { backgroundColor: 'transparent' },
-        cardStyleInterpolator: ({ current: { progress } }) => ({
-          cardStyle: {
-            opacity: progress,
+        gestureEnabled: true,
+        gestureDirection: 'horizontal',
+        ...TransitionPresets.SlideFromRightIOS,
+        transitionSpec: {
+          open: {
+            animation: 'spring',
+            config: {
+              stiffness: 1000,
+              damping: 500,
+              mass: 3,
+              overshootClamping: true,
+              restDisplacementThreshold: 0.01,
+              restSpeedThreshold: 0.01,
+            },
           },
-        }),
+          close: {
+            animation: 'spring',
+            config: {
+              stiffness: 1000,
+              damping: 500,
+              mass: 3,
+              overshootClamping: true,
+              restDisplacementThreshold: 0.01,
+              restSpeedThreshold: 0.01,
+            },
+          },
+        },
       }}
     >
       <Stack.Screen name="ChatOverview" component={ChatOverviewScreen} />
@@ -51,10 +73,29 @@ export const ChatNavigator: React.FC = () => {
       <Stack.Screen name="ChatThinking" component={ChatThinkingScreen} />
       <Stack.Screen name="ChatReflection" component={ChatReflectionScreen} />
       <Stack.Screen name="ChatSave" component={ChatSaveScreen} />
-      <Stack.Screen name="ChatConfirmation" component={ChatConfirmationScreen} />
+      <Stack.Screen
+        name="ChatConfirmation"
+        component={ChatConfirmationScreen}
+        options={{
+          ...TransitionPresets.ModalFadeTransition,
+          cardStyle: { backgroundColor: 'transparent' },
+        }}
+      />
       <Stack.Screen name="ChatText" component={ChatTextScreen} />
-      <Stack.Screen name="InputSwitching" component={InputSwitchingScreen} />
-      <Stack.Screen name="ViewReflection" component={ViewReflectionScreen} />
+      <Stack.Screen
+        name="InputSwitching"
+        component={InputSwitchingScreen}
+        options={{
+          ...TransitionPresets.ModalFadeTransition,
+        }}
+      />
+      <Stack.Screen
+        name="ViewReflection"
+        component={ViewReflectionScreen}
+        options={{
+          ...TransitionPresets.ModalSlideFromBottomIOS,
+        }}
+      />
     </Stack.Navigator>
   );
 };

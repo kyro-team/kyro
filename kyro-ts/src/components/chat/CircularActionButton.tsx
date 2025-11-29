@@ -1,7 +1,8 @@
 import React from 'react';
-import { TouchableOpacity, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, shadows } from '../../theme';
+import { AnimatedPressable } from '../animated/AnimatedPressable';
 
 interface CircularActionButtonProps {
   icon: keyof typeof Ionicons.glyphMap;
@@ -19,8 +20,10 @@ export const CircularActionButton: React.FC<CircularActionButtonProps> = ({
   const iconSize = size * 0.5;
 
   return (
-    <TouchableOpacity
+    <AnimatedPressable
       onPress={onPress}
+      enableHaptics
+      hapticType="medium"
       style={[
         styles.button,
         {
@@ -30,14 +33,13 @@ export const CircularActionButton: React.FC<CircularActionButtonProps> = ({
         },
         variant === 'primary' && styles.primaryButton,
       ]}
-      activeOpacity={0.8}
     >
       <Ionicons
         name={icon}
         size={iconSize}
         color={variant === 'primary' ? '#FFFFFF' : colors.textPrimary}
       />
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 

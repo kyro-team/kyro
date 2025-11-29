@@ -1,7 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, ImageBackground, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '../../components/chat/BackButton';
+import { FadeInView } from '../../components/animated/FadeInView';
+import { ParallaxBackground } from '../../components/animated/ParallaxBackground';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ChatSaveScreenProps {
@@ -24,7 +26,7 @@ const ChatSaveScreen: React.FC<ChatSaveScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <ImageBackground
+    <ParallaxBackground
       source={require('../../../assets/chat_loading_background.png')}
       style={styles.background}
       resizeMode="cover"
@@ -32,11 +34,13 @@ const ChatSaveScreen: React.FC<ChatSaveScreenProps> = ({ navigation }) => {
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.content}>
-          <Text style={styles.title}>
+          <FadeInView delay={50}>
+            <Text style={styles.title}>
             Amazing! Insights{'\n'}and patterns have{'\n'}been saved.
           </Text>
+          </FadeInView>
 
-          <View style={styles.segmentedButtonContainer}>
+          <FadeInView delay={100} style={styles.segmentedButtonContainer}>
             <TouchableOpacity
               style={styles.leftSegment}
               onPress={handleDelete}
@@ -54,15 +58,17 @@ const ChatSaveScreen: React.FC<ChatSaveScreenProps> = ({ navigation }) => {
             >
               <Text style={styles.rightSegmentText}>Store this{'\n'}reflection</Text>
             </TouchableOpacity>
-          </View>
+          </FadeInView>
 
-          <Text style={styles.privacyText}>
+          <FadeInView delay={150}>
+            <Text style={styles.privacyText}>
             Remember: Kyro NEVER shares or sells{'\n'}your data! Read more about our{'\n'}
             <Text style={styles.privacyLink}>privacy rules here</Text>.
           </Text>
+          </FadeInView>
         </View>
       </SafeAreaView>
-    </ImageBackground>
+    </ParallaxBackground>
   );
 };
 

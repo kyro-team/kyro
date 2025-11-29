@@ -1,7 +1,8 @@
 import React from 'react';
-import { TouchableOpacity, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing } from '../../theme';
+import { AnimatedPressable } from '../animated/AnimatedPressable';
 
 interface BackButtonProps {
   onPress: () => void;
@@ -9,9 +10,14 @@ interface BackButtonProps {
 
 export const BackButton: React.FC<BackButtonProps> = ({ onPress }) => {
   return (
-    <TouchableOpacity onPress={onPress} style={styles.button}>
+    <AnimatedPressable
+      onPress={onPress}
+      style={styles.button}
+      enableHaptics
+      hapticType="light"
+    >
       <Ionicons name="arrow-back" size={32} color={colors.textPrimary} />
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 

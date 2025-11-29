@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  ImageBackground,
   TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,6 +11,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { BackButton } from '../../components/chat/BackButton';
 import { ChatBubble } from '../../components/chat/ChatBubble';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
+import { FadeInView } from '../../components/animated/FadeInView';
+import { ParallaxBackground } from '../../components/animated/ParallaxBackground';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface ViewReflectionScreenProps {
@@ -65,7 +66,7 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
   };
 
   return (
-    <ImageBackground
+    <ParallaxBackground
       source={require('../../../assets/reflection_background.png')}
       style={styles.background}
       resizeMode="cover"
@@ -78,15 +79,15 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
           showsVerticalScrollIndicator={false}
         >
           {/* Header */}
-          <View style={styles.header}>
+          <FadeInView delay={50} style={styles.header}>
             <View>
               <Text style={styles.title}>Your reflection</Text>
               <Text style={styles.date}>Today at 11:04 PM</Text>
             </View>
-          </View>
+          </FadeInView>
 
           {/* Key Insights Section */}
-          <View style={styles.insightsSection}>
+          <FadeInView delay={100} style={styles.insightsSection}>
             <Text style={styles.sectionTitle}>Key insights</Text>
             <Text style={styles.sectionSubtitle}>
               Patterns we noticed from your reflection
@@ -114,10 +115,10 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
                 </View>
               ))}
             </View>
-          </View>
+          </FadeInView>
 
           {/* Your Thoughts Section */}
-          <View style={styles.thoughtsSection}>
+          <FadeInView delay={150} style={styles.thoughtsSection}>
             <Text style={styles.sectionTitle}>Your thoughts</Text>
             <View style={styles.reflectionsContainer}>
               {reflections.map((reflection, index) => (
@@ -126,18 +127,20 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
                 </ChatBubble>
               ))}
             </View>
-          </View>
+          </FadeInView>
 
           {/* Action Button */}
-          <PrimaryButton
+          <FadeInView delay={200}>
+            <PrimaryButton
             label="Back to home"
             onPress={handleHome}
             variant="secondary"
             style={styles.homeButton}
           />
+          </FadeInView>
         </ScrollView>
       </SafeAreaView>
-    </ImageBackground>
+    </ParallaxBackground>
   );
 };
 

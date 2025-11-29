@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StyleSheet, View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { TabParamList } from './types';
+import { haptics } from '../utils/haptics';
 
 // Import screens
 import HomeScreen from '../screens/Home/HomeScreen';
@@ -19,6 +20,12 @@ interface TabIconProps {
 }
 
 const TabIcon: React.FC<TabIconProps> = ({ focused, iconName, label }) => {
+  React.useEffect(() => {
+    if (focused) {
+      haptics.selection();
+    }
+  }, [focused]);
+
   return (
     <View style={styles.tabItem}>
       <Ionicons

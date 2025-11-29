@@ -1,6 +1,7 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors, spacing, shadows, FONT_FAMILIES } from '../../theme';
+import { Text, StyleSheet, ViewStyle } from 'react-native';
+import { colors, shadows, FONT_FAMILIES } from '../../theme';
+import { AnimatedPressable } from '../animated/AnimatedPressable';
 
 interface PrimaryButtonProps {
   label: string;
@@ -16,14 +17,15 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   style,
 }) => {
   return (
-    <TouchableOpacity
+    <AnimatedPressable
       onPress={onPress}
+      enableHaptics
+      hapticType="light"
       style={[
         styles.button,
         variant === 'primary' ? styles.primaryButton : styles.secondaryButton,
         style,
       ]}
-      activeOpacity={0.8}
     >
       <Text
         style={[
@@ -33,7 +35,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
       >
         {label}
       </Text>
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 

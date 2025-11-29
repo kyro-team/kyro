@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SvgXml } from 'react-native-svg';
 import { BackButton } from '../../components/chat/BackButton';
 import { LoadingBar } from '../../components/chat/LoadingBar';
+import { FadeInView } from '../../components/animated/FadeInView';
+import { ParallaxBackground } from '../../components/animated/ParallaxBackground';
+import { haptics } from '../../utils/haptics';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 const facesSvg = `<svg width="1763" height="1709" viewBox="0 0 1763 1709" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -29,6 +32,7 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) =
       setTimeout(() => {
         setStatusText(step.text);
         setProgress(step.progress);
+        haptics.light(); // Haptic feedback on status change
       }, index * 1000)
     );
 
@@ -51,7 +55,7 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) =
   };
 
   return (
-    <ImageBackground
+    <ParallaxBackground
       source={require('../../../assets/chat_loading_background.png')}
       style={styles.background}
       resizeMode="cover"
@@ -61,12 +65,12 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) =
       </View>
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
-        <View style={styles.content}>
+        <FadeInView delay={100} style={styles.content}>
           <Text style={styles.title}>{statusText}</Text>
           <LoadingBar progress={progress} animated={true} />
-        </View>
+        </FadeInView>
       </SafeAreaView>
-    </ImageBackground>
+    </ParallaxBackground>
   );
 };
 
