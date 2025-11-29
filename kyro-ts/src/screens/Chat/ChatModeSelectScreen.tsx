@@ -48,7 +48,6 @@ const ChatModeSelectScreen: React.FC<ChatModeSelectScreenProps> = ({
 
   return (
     <View style={styles.root}>
-      {/* Gradient background */}
       <ImageBackground
         source={require('../../../assets/reflection_background.png')}
         style={styles.paperBackground}
@@ -106,9 +105,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  gradientOverlay: {
-    flex: 1,
-  },
   safeArea: {
     flex: 1,
   },
@@ -129,20 +125,20 @@ const styles = StyleSheet.create({
     lineHeight: 40,
     color: '#311C0E',
     textAlign: 'center',
-    marginTop: SCREEN_HEIGHT * 0.14, // 14% from top (higher positioning)
-    marginBottom: SCREEN_HEIGHT * 0.10, // 10% spacing before buttons
+    marginTop: SCREEN_HEIGHT * 0.14,
+    marginBottom: SCREEN_HEIGHT * 0.10,
     paddingHorizontal: 32,
   },
   optionsContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'flex-start',
-    gap: 24, // Reduced spacing between buttons
+    gap: 24,
     paddingHorizontal: 32,
   },
   optionWrapper: {
     alignItems: 'center',
-    gap: 16, // Reduced spacing between button and label
+    gap: 16,
   },
   optionButton: {
     width: 100,
@@ -164,33 +160,3 @@ const styles = StyleSheet.create({
 });
 
 export default ChatModeSelectScreen;
-
-/**
- * RESPONSIVE LAYOUT EXPLANATION:
- *
- * 1. PERCENTAGE-BASED (responsive):
- *    - Title marginTop: 18% of screen height
- *    - Title marginBottom: 12% of screen height
- *    → These adapt to different screen sizes while maintaining visual hierarchy
- *
- * 2. FIXED PX (pixel-perfect to Figma):
- *    - Button size: 150x150px
- *    - Border radius: 32px
- *    - Border width: 3px
- *    - Gap between buttons: 48px
- *    - Gap between button and label: 20px
- *    - Font sizes: 32px (title), 18px (labels)
- *    → These stay constant for design consistency
- *
- * 3. ADJUSTMENTS FOR DIFFERENT SCREEN SIZES:
- *    - Small devices (iPhone SE): Percentages ensure content doesn't overflow
- *    - Large devices (iPad): Fixed button sizes prevent oversized elements
- *    - Horizontal padding: 32px provides consistent margins
- *
- * 4. MAINTAINING FIGMA ACCURACY:
- *    - All colors match exactly (#4A2C22, gradient stops)
- *    - DM Sans fonts with exact weights (700, 600)
- *    - Stroke, radius, sizes are hardcoded from Figma
- *    - SafeAreaView ensures no notch overlap
- *    - LinearGradient overlay matches Figma's subtle blend
- */
