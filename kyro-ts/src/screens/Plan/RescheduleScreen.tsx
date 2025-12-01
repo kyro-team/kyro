@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -13,12 +13,12 @@ interface RescheduleScreenProps {
 const RescheduleScreen: React.FC<RescheduleScreenProps> = ({ navigation, route }) => {
   const event = route.params?.event;
 
-  // Parse the time string to create Date objects
   const [startDate, setStartDate] = useState(new Date());
-  const [endDate, setEndDate] = useState(new Date(new Date().getTime() + 90 * 60000)); // 1.5 hours later
+  const [endDate, setEndDate] = useState(new Date(new Date().getTime() + 90 * 60000));
 
   const [showStartDatePicker, setShowStartDatePicker] = useState(false);
   const [showStartTimePicker, setShowStartTimePicker] = useState(false);
+  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
   const [showEndTimePicker, setShowEndTimePicker] = useState(false);
 
   const handleBack = () => {
@@ -26,10 +26,13 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({ navigation, route }
   };
 
   const handleConfirm = () => {
+    const oldScore = event?.kyroScore || 50;
+    const newScore = oldScore + 15;
+    
     navigation.navigate('ScoreUpdate', {
       event,
-      oldScore: event?.kyroScore || 73,
-      newScore: 88,
+      oldScore,
+      newScore,
       scoreDiff: 15,
     });
   };
@@ -40,147 +43,162 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({ navigation, route }
     const ampm = hours >= 12 ? 'pm' : 'am';
     const displayHours = hours % 12 || 12;
     const displayMinutes = minutes < 10 ? `0${minutes}` : minutes;
-    return `${displayHours}:${displayMinutes}${ampm}`;
-  };
-
-  const formatDate = (date: Date) => {
-    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    return `${days[date.getDay()]}, ${months[date.getMonth()]} ${date.getDate()}`;
+    return `${displayHours}:${displayMinutes} ${ampm}`;
   };
 
   return (
-    <View style={styles.container}>
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-            <Ionicons name="arrow-back" size={28} color={colors.textPrimary} />
-          </TouchableOpacity>
-          <Text style={styles.title}>Reschedule</Text>
-          <View style={styles.spacer} />
-        </View>
-
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Event Title */}
-          <Text style={styles.eventTitle}>{event?.title || 'Client Call'}</Text>
-          <Text style={styles.eventSubtitle}>{event?.subtitle || 'at the Office'}</Text>
-
-          {/* Timeline Visualization */}
-          <View style={styles.timeline}>
-            <View style={styles.timelineItem}>
-              <View style={styles.timelineDot} />
-              <Text style={styles.timelineText}>9:00am - Morning Standup</Text>
-            </View>
-            <View style={styles.timelineConnector} />
-            <View style={[styles.timelineItem, styles.currentEvent]}>
-              <View style={[styles.timelineDot, styles.timelineDotActive]} />
-              <Text style={[styles.timelineText, styles.timelineTextActive]}>
-                {formatTime(startDate)} - {event?.title || 'Client Call'}
-              </Text>
-            </View>
-            <View style={styles.timelineConnector} />
-            <View style={styles.timelineItem}>
-              <View style={styles.timelineDot} />
-              <Text style={styles.timelineText}>12:00pm - Coffee Chat</Text>
+    <ImageBackground
+      source={require('../../../assets/paper-texture.jpg')}
+      style={styles.background}
+      resizeMode="cover"
+    >
+      <View style={styles.container}>
+        <SafeAreaView style={styles.safeArea} edges={['top']}>
+          {/* Header */}
+          <View style={styles.header}>
+            <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+              <Ionicons name="arrow-back" size={32} color={colors.textPrimary} />
+            </TouchableOpacity>
+            
+            {/* Score Badge in Header */}
+            <View style={styles.headerScoreBadge}>
+              <View style={styles.scoreCircle}>
+                <Text style={styles.scoreNumber}>{(event?.kyroScore || 50) + 15}</Text>
+                <Text style={styles.scoreLabel}>KYRO</Text>
+              </View>
+              <View style={styles.scoreDiffBadge}>
+                <Text style={styles.scoreDiffText}>+15</Text>
+              </View>
             </View>
           </View>
 
-          {/* Date Picker */}
-          <View style={styles.pickerSection}>
-            <Text style={styles.pickerLabel}>Date</Text>
-            <TouchableOpacity
-              style={styles.pickerButton}
-              onPress={() => setShowStartDatePicker(true)}
-            >
-              <Text style={styles.pickerButtonText}>{formatDate(startDate)}</Text>
-              <Ionicons name="chevron-down" size={20} color={colors.textPrimary} />
+          <ScrollView
+            style={styles.scrollView}
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {/* Event Title */}
+            <Text style={styles.eventTitle}>{event?.title || 'Coffee Chat'}</Text>
+
+            {/* Timeline Card */}
+            <View style={styles.timelineCard}>
+              {/* Other Events */}
+              <View style={styles.otherEvent}>
+                <Text style={styles.otherEventTitle}>Client Call</Text>
+                <Text style={styles.otherEventTime}>[10:00am - 11:00am]</Text>
+              </View>
+
+              <View style={styles.otherEvent}>
+                <Text style={styles.otherEventTitle}>Hiring Interview</Text>
+                <Text style={styles.otherEventTime}>[11:00am - 12:00pm]</Text>
+              </View>
+
+              {/* Current Event - Highlighted */}
+              <View style={styles.currentEventHighlight}>
+                <Text style={styles.currentEventTitle}>{event?.title || 'Coffee Chat w/ Song'}</Text>
+              </View>
+            </View>
+
+            {/* Reschedule To Section */}
+            <Text style={styles.sectionTitle}>Reschedule to:</Text>
+
+            {/* Start Time */}
+            <View style={styles.timeRow}>
+              <Text style={styles.timeLabel}>Start:</Text>
+              <TouchableOpacity
+                style={styles.dateButton}
+                onPress={() => setShowStartDatePicker(true)}
+              >
+                <Text style={styles.buttonText}>November, 2nd</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.timeButton}
+                onPress={() => setShowStartTimePicker(true)}
+              >
+                <Text style={styles.buttonText}>{formatTime(startDate)}</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* End Time */}
+            <View style={styles.timeRow}>
+              <Text style={styles.timeLabel}>End:</Text>
+              <TouchableOpacity
+                style={styles.dateButton}
+                onPress={() => setShowEndDatePicker(true)}
+              >
+                <Text style={styles.buttonText}>November, 2nd</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.timeButton}
+                onPress={() => setShowEndTimePicker(true)}
+              >
+                <Text style={styles.buttonText}>{formatTime(endDate)}</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Confirm Button */}
+            <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
+              <Text style={styles.confirmButtonText}>Confirm</Text>
             </TouchableOpacity>
-          </View>
+          </ScrollView>
 
-          {/* Start Time Picker */}
-          <View style={styles.pickerSection}>
-            <Text style={styles.pickerLabel}>Start Time</Text>
-            <TouchableOpacity
-              style={styles.pickerButton}
-              onPress={() => setShowStartTimePicker(true)}
-            >
-              <Text style={styles.pickerButtonText}>{formatTime(startDate)}</Text>
-              <Ionicons name="chevron-down" size={20} color={colors.textPrimary} />
-            </TouchableOpacity>
-          </View>
-
-          {/* End Time Picker */}
-          <View style={styles.pickerSection}>
-            <Text style={styles.pickerLabel}>End Time</Text>
-            <TouchableOpacity
-              style={styles.pickerButton}
-              onPress={() => setShowEndTimePicker(true)}
-            >
-              <Text style={styles.pickerButtonText}>{formatTime(endDate)}</Text>
-              <Ionicons name="chevron-down" size={20} color={colors.textPrimary} />
-            </TouchableOpacity>
-          </View>
-
-          {/* Confirm Button */}
-          <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
-            <Text style={styles.confirmButtonText}>Confirm</Text>
-          </TouchableOpacity>
-        </ScrollView>
-
-        {/* Date/Time Pickers */}
-        {showStartDatePicker && (
-          <DateTimePicker
-            value={startDate}
-            mode="date"
-            display="spinner"
-            onChange={(event, selectedDate) => {
-              setShowStartDatePicker(false);
-              if (selectedDate) {
-                setStartDate(selectedDate);
-              }
-            }}
-          />
-        )}
-        {showStartTimePicker && (
-          <DateTimePicker
-            value={startDate}
-            mode="time"
-            display="spinner"
-            onChange={(event, selectedDate) => {
-              setShowStartTimePicker(false);
-              if (selectedDate) {
-                setStartDate(selectedDate);
-              }
-            }}
-          />
-        )}
-        {showEndTimePicker && (
-          <DateTimePicker
-            value={endDate}
-            mode="time"
-            display="spinner"
-            onChange={(event, selectedDate) => {
-              setShowEndTimePicker(false);
-              if (selectedDate) {
-                setEndDate(selectedDate);
-              }
-            }}
-          />
-        )}
-      </SafeAreaView>
-    </View>
+          {/* Date/Time Pickers */}
+          {showStartDatePicker && (
+            <DateTimePicker
+              value={startDate}
+              mode="date"
+              display="spinner"
+              onChange={(event, selectedDate) => {
+                setShowStartDatePicker(false);
+                if (selectedDate) setStartDate(selectedDate);
+              }}
+            />
+          )}
+          {showStartTimePicker && (
+            <DateTimePicker
+              value={startDate}
+              mode="time"
+              display="spinner"
+              onChange={(event, selectedDate) => {
+                setShowStartTimePicker(false);
+                if (selectedDate) setStartDate(selectedDate);
+              }}
+            />
+          )}
+          {showEndDatePicker && (
+            <DateTimePicker
+              value={endDate}
+              mode="date"
+              display="spinner"
+              onChange={(event, selectedDate) => {
+                setShowEndDatePicker(false);
+                if (selectedDate) setEndDate(selectedDate);
+              }}
+            />
+          )}
+          {showEndTimePicker && (
+            <DateTimePicker
+              value={endDate}
+              mode="time"
+              display="spinner"
+              onChange={(event, selectedDate) => {
+                setShowEndTimePicker(false);
+                if (selectedDate) setEndDate(selectedDate);
+              }}
+            />
+          )}
+        </SafeAreaView>
+      </View>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
+  background: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: colors.backgroundTeal,
   },
   safeArea: {
     flex: 1,
@@ -188,111 +206,150 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
   },
   backButton: {
     padding: spacing.xs,
   },
-  title: {
+  headerScoreBadge: {
+    position: 'relative',
+  },
+  scoreCircle: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    borderWidth: 3,
+    borderColor: colors.textPrimary,
+    backgroundColor: colors.primaryTeal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  scoreNumber: {
     fontSize: 24,
     fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
-  spacer: {
-    width: 44,
+  scoreLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
+    color: colors.textPrimary,
+    letterSpacing: 0.5,
+  },
+  scoreDiffBadge: {
+    position: 'absolute',
+    top: -5,
+    right: -10,
+    backgroundColor: colors.primaryTeal,
+    borderWidth: 2,
+    borderColor: colors.textPrimary,
+    borderRadius: 15,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  scoreDiffText: {
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.textPrimary,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: 100,
   },
   eventTitle: {
-    fontSize: 28,
+    fontSize: 36,
     fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
-    marginBottom: spacing.xs,
+    marginBottom: spacing.lg,
   },
-  eventSubtitle: {
+  timelineCard: {
+    backgroundColor: colors.primaryTeal,
+    borderRadius: 20,
+    borderWidth: 3,
+    borderColor: colors.textPrimary,
+    padding: spacing.md,
+    marginBottom: spacing.xl,
+  },
+  otherEvent: {
+    backgroundColor: colors.paperMid,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  otherEventTitle: {
     fontSize: 16,
+    fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
+    color: colors.textPrimary,
+    marginBottom: 2,
+  },
+  otherEventTime: {
+    fontSize: 12,
     fontWeight: '400',
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textSecondary,
-    marginBottom: spacing.xl,
   },
-  timeline: {
+  currentEventHighlight: {
     backgroundColor: colors.paperLight,
-    borderRadius: 16,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    padding: spacing.lg,
-    marginBottom: spacing.xl,
+    borderRadius: 12,
+    padding: spacing.md,
   },
-  timelineItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  currentEvent: {
-    backgroundColor: colors.primaryTeal,
-    marginHorizontal: -spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: 8,
-  },
-  timelineDot: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: colors.textSecondary,
-    marginRight: spacing.sm,
-  },
-  timelineDotActive: {
-    backgroundColor: colors.paperLight,
-  },
-  timelineText: {
-    fontSize: 14,
-    fontWeight: '500',
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: colors.textPrimary,
-  },
-  timelineTextActive: {
-    color: colors.paperLight,
-    fontWeight: '600',
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-  },
-  timelineConnector: {
-    width: 2,
-    height: 20,
-    backgroundColor: colors.textSecondary,
-    marginLeft: 5,
-    opacity: 0.3,
-  },
-  pickerSection: {
-    marginBottom: spacing.lg,
-  },
-  pickerLabel: {
+  currentEventTitle: {
     fontSize: 16,
     fontWeight: '600',
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
   },
-  pickerButton: {
-    backgroundColor: colors.paperLight,
+  sectionTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
+  },
+  timeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  timeLabel: {
+    fontSize: 18,
+    fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
+    color: colors.textPrimary,
+    width: 60,
+  },
+  dateButton: {
+    flex: 1,
+    backgroundColor: colors.paperMid,
     borderWidth: 2.5,
     borderColor: colors.textPrimary,
     borderRadius: 12,
+    paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
   },
-  pickerButtonText: {
+  timeButton: {
+    backgroundColor: colors.paperMid,
+    borderWidth: 2.5,
+    borderColor: colors.textPrimary,
+    borderRadius: 12,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    minWidth: 100,
+    alignItems: 'center',
+  },
+  buttonText: {
     fontSize: 16,
     fontWeight: '500',
     fontFamily: FONT_FAMILIES.dmSansMedium,
@@ -309,14 +366,14 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 3,
   },
   confirmButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
+    fontSize: 18,
+    fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.paperLight,
   },
 });

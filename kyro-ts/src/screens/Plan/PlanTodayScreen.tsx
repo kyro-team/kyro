@@ -35,10 +35,16 @@ const EVENTS = [
     time: '12:30pm - 2:00pm',
     title: 'Coffee Chat w/ Song',
     warning: true,
+    kyroScore: 50,
+    warningMessage: 'According to the data over day, this event might be overwhelming.\n\nTons of play-after-play-flow, more casual talk requires emotional bandwidth. If it\'s right before an important call, it feels like it interrupts the calm enough.',
   },
 ];
 
 const PlanTodayScreen: React.FC<PlanTodayScreenProps> = ({ navigation }) => {
+  const handleEventPress = (event: any) => {
+    navigation.navigate('EventDetails', { event });
+  };
+
   return (
     <ImageBackground
       source={require('../../../assets/paper-texture.jpg')}
@@ -68,6 +74,8 @@ const PlanTodayScreen: React.FC<PlanTodayScreenProps> = ({ navigation }) => {
                   kyroScore={event.kyroScore}
                   reflect={event.reflect}
                   warning={event.warning}
+                  onPress={() => handleEventPress(event)}
+                  onWarningPress={() => handleEventPress(event)}
                 />
                 {/* Teal Divider (except after last card) */}
                 {index < EVENTS.length - 1 && <View style={styles.divider} />}
