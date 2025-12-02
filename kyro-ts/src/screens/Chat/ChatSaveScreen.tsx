@@ -5,20 +5,33 @@ import { BackButton } from '../../components/chat/BackButton';
 import { FadeInView } from '../../components/animated/FadeInView';
 import { ParallaxBackground } from '../../components/animated/ParallaxBackground';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { clearSession } from '../../utils/storage';
 
 interface ChatSaveScreenProps {
   navigation: any;
+  route: any;
 }
 
-const ChatSaveScreen: React.FC<ChatSaveScreenProps> = ({ navigation }) => {
-  const handleDelete = () => {
+const ChatSaveScreen: React.FC<ChatSaveScreenProps> = ({ navigation, route }) => {
+  const reflections = route.params?.reflections || [];
+  const userMessages = route.params?.userMessages || [];
+
+  const handleDelete = async () => {
     console.log('Delete reflection');
+    // Clear the session storage
+    await clearSession();
     navigation.navigate('ChatConfirmation', { action: 'deleted' });
   };
 
   const handleStore = () => {
     console.log('Store reflection');
-    navigation.navigate('ChatConfirmation', { action: 'saved' });
+    // Note: We're not actually storing in a database, just clearing session
+    // and passing data for the view reflection screen
+    navigation.navigate('ChatConfirmation', {
+      action: 'saved',
+      reflections,
+      userMessages,
+    });
   };
 
   const handleBack = () => {

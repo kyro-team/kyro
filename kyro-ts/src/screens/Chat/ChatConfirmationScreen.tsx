@@ -9,6 +9,7 @@ import { haptics } from '../../utils/haptics';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { ChatStackParamList } from '../../navigation/ChatNavigator';
+import { clearSession } from '../../utils/storage';
 
 type ChatConfirmationScreenRouteProp = RouteProp<ChatStackParamList, 'ChatConfirmation'>;
 
@@ -16,18 +17,25 @@ const ChatConfirmationScreen: React.FC = () => {
   const navigation = useNavigation();
   const route = useRoute<ChatConfirmationScreenRouteProp>();
   const action = route.params?.action || 'deleted';
+  const reflections = route.params?.reflections || [];
+  const userMessages = route.params?.userMessages || [];
 
   useEffect(() => {
     // Trigger haptic feedback on mount
     if (action === 'saved') {
       haptics.success();
+      // Clear session storage after successful save
+      clearSession();
     } else {
       haptics.warning();
     }
   }, [action]);
 
   const handleView = () => {
-    navigation.navigate('ViewReflection' as never);
+    navigation.navigate('ViewReflection' as never, {
+      reflections,
+      userMessages,
+    } as never);
   };
 
   const handleHome = () => {

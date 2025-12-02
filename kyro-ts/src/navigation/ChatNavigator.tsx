@@ -19,13 +19,17 @@ export type ChatStackParamList = {
   ChatMicReady: undefined;
   ChatListening: undefined;
   ChatAnythingElse: undefined;
-  ChatThinking: undefined;
-  ChatReflection: undefined;
-  ChatSave: undefined;
-  ChatConfirmation: { action: 'deleted' | 'saved' };
+  ChatThinking: { reflections?: string[]; userMessages?: string[] };
+  ChatReflection: { reflections?: string[]; userMessages?: string[] };
+  ChatSave: { reflections?: string[]; userMessages?: string[] };
+  ChatConfirmation: {
+    action: 'deleted' | 'saved';
+    reflections?: string[];
+    userMessages?: string[];
+  };
   ChatText: undefined;
   InputSwitching: { mode: 'chat' | 'speech' };
-  ViewReflection: undefined;
+  ViewReflection: { reflections?: string[]; userMessages?: string[] };
 };
 
 const Stack = createStackNavigator<ChatStackParamList>();
@@ -37,7 +41,6 @@ export const ChatNavigator: React.FC = () => {
         headerShown: false,
         cardStyle: { backgroundColor: 'transparent' },
         gestureEnabled: true,
-        gestureDirection: 'horizontal',
         ...TransitionPresets.SlideFromRightIOS,
         transitionSpec: {
           open: {

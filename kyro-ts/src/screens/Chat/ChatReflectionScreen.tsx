@@ -14,16 +14,19 @@ import { colors, spacing, FONT_FAMILIES } from "../../theme";
 
 interface ChatReflectionScreenProps {
   navigation: any;
+  route: any;
 }
 
 const ChatReflectionScreen: React.FC<ChatReflectionScreenProps> = ({
   navigation,
+  route,
 }) => {
-  const reflections = [
-    "... the long hours you spent talking to your neighbors revitalized you",
-    "... working on your wireframes was a bit draining",
-    "...you couldn't sleep after scrolling on reels",
+  const reflections = route.params?.reflections || [
+    "You shared meaningful thoughts about your day.",
+    "You took time to reflect on your experiences.",
+    "You expressed important feelings and observations.",
   ];
+  const userMessages = route.params?.userMessages || [];
 
   const handleYes = () => {
     // Add more reflections
@@ -31,11 +34,16 @@ const ChatReflectionScreen: React.FC<ChatReflectionScreenProps> = ({
   };
 
   const handleNo = () => {
-    navigation.navigate("ChatSave");
+    navigation.navigate("ChatSave", {
+      reflections,
+      userMessages,
+    });
   };
 
   const handleBack = () => {
-    navigation.goBack();
+    // Navigate back to ChatText instead of using goBack()
+    // because ChatThinking auto-navigates and might not be in the stack
+    navigation.navigate("ChatText");
   };
 
   return (
@@ -54,7 +62,7 @@ const ChatReflectionScreen: React.FC<ChatReflectionScreenProps> = ({
           <Text style={styles.title}>You said...</Text>
 
           <View style={styles.reflectionsContainer}>
-            {reflections.map((reflection, index) => (
+            {reflections.map((reflection: string, index: number) => (
               <ChatBubble key={index} style={styles.reflectionBubble}>
                 <Text style={styles.reflectionText}>{reflection}</Text>
               </ChatBubble>

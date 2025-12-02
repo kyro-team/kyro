@@ -1,10 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,48 +14,63 @@ import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { FadeInView } from '../../components/animated/FadeInView';
 import { ParallaxBackground } from '../../components/animated/ParallaxBackground';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { generateInsights, type Insight } from '../../services/gemini';
 
 interface ViewReflectionScreenProps {
   navigation: any;
-}
-
-interface Insight {
-  icon: string;
-  title: string;
-  description: string;
-  color: string;
+  route: any;
 }
 
 const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
   navigation,
+  route,
 }) => {
-  // This would normally come from route params or a store
-  const reflections = [
-    '... the long hours you spent talking to your neighbors revitalized you',
-    '... working on your wireframes was a bit draining',
-    "...you couldn't sleep after scrolling on reels",
+  const reflections = route.params?.reflections || [
+    'You shared meaningful thoughts about your day.',
+    'You took time to reflect on your experiences.',
+    'You expressed important feelings and observations.',
   ];
+  const userMessages = route.params?.userMessages || [];
 
-  const insights: Insight[] = [
-    {
-      icon: 'people',
-      title: 'Social connection',
-      description: 'You felt energized by meaningful conversations',
-      color: '#157B7B',
-    },
-    {
-      icon: 'trending-down',
-      title: 'Energy drain',
-      description: 'Work tasks affected your vitality',
-      color: '#C17B5E',
-    },
-    {
-      icon: 'moon',
-      title: 'Sleep pattern',
-      description: 'Screen time impacted your rest',
-      color: '#8B7355',
-    },
-  ];
+  const [insights, setInsights] = useState<Insight[]>([]);
+  const [isLoadingInsights, setIsLoadingInsights] = useState(true);
+
+  useEffect(() => {
+    loadInsights();
+  }, []);
+
+  const loadInsights = async () => {
+    try {
+      setIsLoadingInsights(true);
+      const generatedInsights = await generateInsights(reflections, userMessages);
+      setInsights(generatedInsights);
+    } catch (error) {
+      console.error('Error loading insights:', error);
+      // Use fallback insights on error
+      setInsights([
+        {
+          icon: 'people',
+          title: 'Social connection',
+          description: 'You shared meaningful moments with others.',
+          color: '#157B7B',
+        },
+        {
+          icon: 'flash',
+          title: 'Energy levels',
+          description: 'You noticed patterns in your vitality throughout the day.',
+          color: '#C17B5E',
+        },
+        {
+          icon: 'star',
+          title: 'Daily reflection',
+          description: 'You took time to think about your experiences.',
+          color: '#8B6F47',
+        },
+      ]);
+    } finally {
+      setIsLoadingInsights(false);
+    }
+  };
 
   const handleBack = () => {
     navigation.navigate('Home');
@@ -93,35 +108,42 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
               Patterns we noticed from your reflection
             </Text>
 
-            <View style={styles.insightsGrid}>
-              {insights.map((insight, index) => (
-                <View key={index} style={styles.insightCard}>
-                  <View
-                    style={[
-                      styles.insightIconContainer,
-                      { backgroundColor: insight.color + '20' },
-                    ]}
-                  >
-                    <Ionicons
-                      name={insight.icon as any}
-                      size={24}
-                      color={insight.color}
-                    />
+            {isLoadingInsights ? (
+              <View style={styles.loadingContainer}>
+                <ActivityIndicator size="large" color={colors.textPrimary} />
+                <Text style={styles.loadingText}>Generating insights...</Text>
+              </View>
+            ) : (
+              <View style={styles.insightsGrid}>
+                {insights.map((insight, index) => (
+                  <View key={index} style={styles.insightCard}>
+                    <View
+                      style={[
+                        styles.insightIconContainer,
+                        { backgroundColor: insight.color + '20' },
+                      ]}
+                    >
+                      <Ionicons
+                        name={insight.icon as any}
+                        size={24}
+                        color={insight.color}
+                      />
+                    </View>
+                    <Text style={styles.insightTitle}>{insight.title}</Text>
+                    <Text style={styles.insightDescription}>
+                      {insight.description}
+                    </Text>
                   </View>
-                  <Text style={styles.insightTitle}>{insight.title}</Text>
-                  <Text style={styles.insightDescription}>
-                    {insight.description}
-                  </Text>
-                </View>
-              ))}
-            </View>
+                ))}
+              </View>
+            )}
           </FadeInView>
 
           {/* Your Thoughts Section */}
           <FadeInView delay={150} style={styles.thoughtsSection}>
             <Text style={styles.sectionTitle}>Your thoughts</Text>
             <View style={styles.reflectionsContainer}>
-              {reflections.map((reflection, index) => (
+              {reflections.map((reflection: string, index: number) => (
                 <ChatBubble key={index} style={styles.reflectionBubble}>
                   <Text style={styles.reflectionText}>{reflection}</Text>
                 </ChatBubble>
@@ -244,6 +266,17 @@ const styles = StyleSheet.create({
   homeButton: {
     alignSelf: 'center',
     minWidth: 200,
+  },
+  loadingContainer: {
+    paddingVertical: spacing.xxxl,
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  loadingText: {
+    fontSize: 16,
+    fontWeight: '500',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textSecondary,
   },
 });
 

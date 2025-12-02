@@ -21,9 +21,12 @@ const STATUS_STEPS = [
 
 interface ChatThinkingScreenProps {
   navigation: any;
+  route: any;
 }
 
-const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) => {
+const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation, route }) => {
+  const reflections = route.params?.reflections || [];
+  const userMessages = route.params?.userMessages || [];
   const [progress, setProgress] = useState(0);
   const [statusText, setStatusText] = useState(STATUS_STEPS[0].text);
 
@@ -44,14 +47,18 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ navigation }) =
   useEffect(() => {
     // Simulate processing time then navigate to reflection
     const timer = setTimeout(() => {
-      navigation.navigate('ChatReflection');
+      navigation.navigate('ChatReflection', {
+        reflections,
+        userMessages,
+      });
     }, 3000);
 
     return () => clearTimeout(timer);
-  }, [navigation]);
+  }, [navigation, reflections, userMessages]);
 
   const handleBack = () => {
-    navigation.goBack();
+    // Navigate back to ChatText to avoid navigation stack issues
+    navigation.navigate("ChatText");
   };
 
   return (

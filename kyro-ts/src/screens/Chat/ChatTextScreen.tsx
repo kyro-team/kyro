@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Platform,
   TouchableOpacity,
   ImageBackground,
+  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,14 +16,15 @@ import { MessageBubble } from '../../components/chat/MessageBubble';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
 import { FollowUpButtons } from '../../components/chat/FollowUpButtons';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { sendMessage, generateReflections } from '../../services/gemini';
+import {
+  saveSession,
+  loadSession,
+  type Message,
+  type ChatSession,
+} from '../../utils/storage';
 
-interface Message {
-  id: string;
-  text: string;
-  isUser: boolean;
-}
-
-type ChatMode = 'intro' | 'typing' | 'sent' | 'followup';
+type ChatMode = 'intro' | 'typing' | 'sent' | 'followup' | 'loading';
 
 interface ChatTextScreenProps {
   navigation: any;
@@ -34,44 +36,139 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: '1',
-      text: 'How was the park with Jamie?',
+      text: 'Tell me about your day. What happened?',
       isUser: false,
     },
   ]);
+  const [isLoadingAI, setIsLoadingAI] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
 
-  const handleSend = () => {
-    if (input.trim().length === 0) return;
+  // Load saved session on mount
+  useEffect(() => {
+    loadSavedSession();
+  }, []);
+
+  // Auto-scroll to bottom when new messages arrive
+  useEffect(() => {
+    scrollViewRef.current?.scrollToEnd({ animated: true });
+  }, [messages]);
+
+  const loadSavedSession = async () => {
+    const session = await loadSession();
+    if (session && session.mode === 'text' && session.messages.length > 0) {
+      setMessages(session.messages);
+      // Determine mode based on last message
+      const lastMessage = session.messages[session.messages.length - 1];
+      if (!lastMessage.isUser) {
+        setMode('followup');
+      } else {
+        setMode('typing');
+      }
+    }
+  };
+
+  const saveCurrentSession = async (updatedMessages: Message[]) => {
+    const session: ChatSession = {
+      messages: updatedMessages,
+      timestamp: Date.now(),
+      mode: 'text',
+    };
+    await saveSession(session);
+  };
+
+  const handleSend = async () => {
+    if (input.trim().length === 0 || isLoadingAI) return;
+
+    const userText = input.trim();
 
     // Add user message
     const newMessage: Message = {
       id: Date.now().toString(),
-      text: input.trim(),
+      text: userText,
       isUser: true,
     };
 
-    setMessages([...messages, newMessage]);
+    const updatedMessages = [...messages, newMessage];
+    setMessages(updatedMessages);
     setInput('');
-    setMode('sent');
+    setMode('loading');
+    setIsLoadingAI(true);
 
-    // Simulate follow-up question after a brief delay
-    setTimeout(() => {
-      const followUpMessage: Message = {
+    // Save session with user message
+    await saveCurrentSession(updatedMessages);
+
+    try {
+      // Get AI response from Gemini
+      const aiResponse = await sendMessage(userText);
+
+      const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
-        text: "That's so lovely to hear. Anything else you want to add?",
+        text: aiResponse,
         isUser: false,
       };
-      setMessages(prev => [...prev, followUpMessage]);
+
+      const finalMessages = [...updatedMessages, aiMessage];
+      setMessages(finalMessages);
       setMode('followup');
-    }, 800);
+
+      // Save session with AI response
+      await saveCurrentSession(finalMessages);
+    } catch (error) {
+      console.error('Error getting AI response:', error);
+
+      // Fallback message
+      const fallbackMessage: Message = {
+        id: (Date.now() + 1).toString(),
+        text: "I'm here to listen. Anything else you'd like to share?",
+        isUser: false,
+      };
+
+      const finalMessages = [...updatedMessages, fallbackMessage];
+      setMessages(finalMessages);
+      setMode('followup');
+
+      await saveCurrentSession(finalMessages);
+    } finally {
+      setIsLoadingAI(false);
+    }
   };
 
   const handleYes = () => {
     setMode('typing');
   };
 
-  const handleNo = () => {
-    // Navigate to reflection summary
-    navigation.navigate('ChatReflection');
+  const handleNo = async () => {
+    try {
+      // Extract only user messages for reflection generation
+      const userMessages = messages
+        .filter(msg => msg.isUser)
+        .map(msg => msg.text);
+
+      if (userMessages.length === 0) {
+        // If no user messages, just navigate with default
+        navigation.navigate('ChatReflection', { reflections: [] });
+        return;
+      }
+
+      // Generate reflections using Gemini
+      setIsLoadingAI(true);
+      const reflections = await generateReflections(userMessages);
+
+      // Navigate to ChatThinking first (for the processing animation)
+      navigation.navigate('ChatThinking', {
+        reflections,
+        userMessages,
+      });
+    } catch (error) {
+      console.error('Error generating reflections:', error);
+      // Navigate with empty reflections on error
+      navigation.navigate('ChatThinking', {
+        reflections: [],
+        userMessages: messages.filter(msg => msg.isUser).map(msg => msg.text),
+      });
+    } finally {
+      setIsLoadingAI(false);
+    }
   };
 
   const handleSpeakInstead = () => {
@@ -113,6 +210,7 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
 
           {/* Messages */}
           <ScrollView
+            ref={scrollViewRef}
             style={styles.messagesContainer}
             contentContainerStyle={styles.messagesContent}
             showsVerticalScrollIndicator={false}
@@ -124,6 +222,16 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
                 isUser={message.isUser}
               />
             ))}
+
+            {/* Loading indicator when AI is responding */}
+            {isLoadingAI && (
+              <View style={styles.loadingContainer}>
+                <View style={styles.loadingBubble}>
+                  <ActivityIndicator size="small" color={colors.textPrimary} />
+                  <Text style={styles.loadingText}>Thinking...</Text>
+                </View>
+              </View>
+            )}
           </ScrollView>
 
           {/* Follow-up buttons (shown in followup mode) */}
@@ -192,6 +300,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md,
     paddingBottom: spacing.lg,
+  },
+  loadingContainer: {
+    marginTop: spacing.md,
+  },
+  loadingBubble: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.paperLight,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: colors.textPrimary,
+    alignSelf: 'flex-start',
+    gap: spacing.sm,
+  },
+  loadingText: {
+    fontSize: 16,
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textPrimary,
   },
 });
 
