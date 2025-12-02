@@ -1,12 +1,12 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { GEMINI_API_KEY } from '@env';
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GEMINI_API_KEY } from "@env";
 
 // Initialize Gemini AI
 const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
 
 // Use Gemini 2.5 Flash for fast, reliable responses
 const model = genAI.getGenerativeModel({
-  model: 'gemini-2.5-flash',
+  model: "gemini-2.5-flash",
   systemInstruction: `You are a thoughtful, empathetic conversation partner in a personal reflection and journaling app. Your role is to:
 - Listen actively and ask follow-up questions to help users explore their thoughts
 - Be warm, supportive, and non-judgmental
@@ -33,11 +33,11 @@ function cleanJsonResponse(text: string): string {
   let cleaned = text.trim();
 
   // Remove ```json prefix
-  cleaned = cleaned.replace(/^```json\s*/i, '');
+  cleaned = cleaned.replace(/^```json\s*/i, "");
   // Remove ``` prefix
-  cleaned = cleaned.replace(/^```\s*/, '');
+  cleaned = cleaned.replace(/^```\s*/, "");
   // Remove ``` suffix
-  cleaned = cleaned.replace(/\s*```$/, '');
+  cleaned = cleaned.replace(/\s*```$/, "");
 
   return cleaned.trim();
 }
@@ -49,11 +49,11 @@ function cleanJsonResponse(text: string): string {
  */
 export async function sendMessage(userMessage: string): Promise<string> {
   try {
-    console.log('Sending message to Gemini:', userMessage);
+    console.log("Sending message to Gemini:", userMessage);
 
     // Use generateContent instead of startChat for consistency
     const result = await model.generateContent({
-      contents: [{ role: 'user', parts: [{ text: userMessage }] }],
+      contents: [{ role: "user", parts: [{ text: userMessage }] }],
       generationConfig: {
         maxOutputTokens: 200,
         temperature: 0.7,
@@ -62,25 +62,25 @@ export async function sendMessage(userMessage: string): Promise<string> {
 
     const response = result.response;
 
-    console.log('Full response object:', JSON.stringify(response, null, 2));
+    console.log("Full response object:", JSON.stringify(response, null, 2));
 
     const text = response.text();
-    console.log('Response text:', text);
-    console.log('Response text length:', text?.length);
+    console.log("Response text:", text);
+    console.log("Response text length:", text?.length);
 
     // Ensure we return a non-empty response
     if (!text || text.trim().length === 0) {
-      console.warn('Gemini returned empty response');
-      console.warn('Response candidates:', response.candidates);
-      console.warn('Prompt feedback:', response.promptFeedback);
+      console.warn("Gemini returned empty response");
+      console.warn("Response candidates:", response.candidates);
+      console.warn("Prompt feedback:", response.promptFeedback);
       return "I'm listening. Could you tell me more?";
     }
 
     return text.trim();
   } catch (error) {
-    console.error('Error sending message to Gemini:', error);
-    console.error('Error details:', JSON.stringify(error, null, 2));
-    throw new Error('Failed to get AI response. Please try again.');
+    console.error("Error sending message to Gemini:", error);
+    console.error("Error details:", JSON.stringify(error, null, 2));
+    throw new Error("Failed to get AI response. Please try again.");
   }
 }
 
@@ -93,18 +93,18 @@ export async function generateReflections(
   userMessages: string[]
 ): Promise<string[]> {
   try {
-    const combinedMessages = userMessages.join('\n');
+    const combinedMessages = userMessages.join("\n");
 
     const prompt = `You are a thoughtful, empathetic reflection assistant. The user has shared the following about their day:
 
 "${combinedMessages}"
-
-Generate exactly 3 personal insight statements in second person (using "You..."). Each statement should:
-- Start with "You felt...", "You noticed...", "You experienced...", or similar
-- Be warm, reflective, and meaningful
-- Be under 20 words
-- Capture different aspects of what they shared
-- Be specific to their experience
+Generate exactly 3 personal insight statements written in second person (“You…”). Base every insight only on the user’s text. Each insight must: 
+- Start with “You felt…”, “You noticed…”, “You experienced…” or another past-tense perception verb.
+- Be warm, specific, and emotionally attuned.
+- Be under 20 words.
+- Highlight three different events or moments in the user’s day (not the same moment, activity, or situation).
+- Connect each event to the user’s feelings, needs, or energy. 
+- Avoid invented details or assumptions beyond what the user shared.
 
 Format your response as a JSON array of exactly 3 strings, like this:
 ["You felt energized when...", "You noticed that...", "You experienced..."]
@@ -116,27 +116,27 @@ Only return the JSON array, nothing else.`;
     const text = response.text();
 
     // Log raw response for debugging
-    console.log('Raw Gemini response (reflections):', text);
+    console.log("Raw Gemini response (reflections):", text);
 
     // Clean and parse the JSON response
     const cleanedText = cleanJsonResponse(text);
-    console.log('Cleaned JSON:', cleanedText);
+    console.log("Cleaned JSON:", cleanedText);
 
     const reflections = JSON.parse(cleanedText);
 
     // Validate we got 3 reflections
     if (!Array.isArray(reflections) || reflections.length !== 3) {
-      throw new Error('Invalid reflection format');
+      throw new Error("Invalid reflection format");
     }
 
     return reflections;
   } catch (error) {
-    console.error('Error generating reflections:', error);
+    console.error("Error generating reflections:", error);
     // Return fallback reflections
     return [
-      'You shared meaningful thoughts about your day.',
-      'You took time to reflect on your experiences.',
-      'You expressed important feelings and observations.',
+      "You shared meaningful thoughts about your day.",
+      "You took time to reflect on your experiences.",
+      "You expressed important feelings and observations.",
     ];
   }
 }
@@ -159,8 +159,8 @@ export async function generateInsights(
   userMessages: string[]
 ): Promise<Insight[]> {
   try {
-    const combinedReflections = reflections.join('\n');
-    const combinedMessages = userMessages.join('\n');
+    const combinedReflections = reflections.join("\n");
+    const combinedMessages = userMessages.join("\n");
 
     const prompt = `Based on these reflections about someone's day:
 
@@ -201,51 +201,53 @@ Only return the JSON array, nothing else.`;
     const text = response.text();
 
     // Log raw response for debugging
-    console.log('Raw Gemini response (insights):', text);
+    console.log("Raw Gemini response (insights):", text);
 
     // Clean and parse JSON response
     const cleanedText = cleanJsonResponse(text);
-    console.log('Cleaned JSON:', cleanedText);
+    console.log("Cleaned JSON:", cleanedText);
 
     const parsedInsights = JSON.parse(cleanedText);
 
     // Validate format
     if (!Array.isArray(parsedInsights) || parsedInsights.length !== 3) {
-      throw new Error('Invalid insights format');
+      throw new Error("Invalid insights format");
     }
 
     // Map colors to insights (teal, coral, brown)
-    const colors = ['#157B7B', '#C17B5E', '#8B6F47'];
+    const colors = ["#157B7B", "#C17B5E", "#8B6F47"];
 
     const insights: Insight[] = parsedInsights.map((insight, index) => ({
-      icon: insight.icon || 'star',
+      icon: insight.icon || "star",
       title: insight.title || `Insight ${index + 1}`,
-      description: insight.description || 'A meaningful observation from your day.',
+      description:
+        insight.description || "A meaningful observation from your day.",
       color: colors[index],
     }));
 
     return insights;
   } catch (error) {
-    console.error('Error generating insights:', error);
+    console.error("Error generating insights:", error);
     // Return fallback insights
     return [
       {
-        icon: 'people',
-        title: 'Social connection',
-        description: 'You shared meaningful moments with others.',
-        color: '#157B7B',
+        icon: "people",
+        title: "Social connection",
+        description: "You shared meaningful moments with others.",
+        color: "#157B7B",
       },
       {
-        icon: 'flash',
-        title: 'Energy levels',
-        description: 'You noticed patterns in your vitality throughout the day.',
-        color: '#C17B5E',
+        icon: "flash",
+        title: "Energy levels",
+        description:
+          "You noticed patterns in your vitality throughout the day.",
+        color: "#C17B5E",
       },
       {
-        icon: 'star',
-        title: 'Daily reflection',
-        description: 'You took time to think about your experiences.',
-        color: '#8B6F47',
+        icon: "star",
+        title: "Daily reflection",
+        description: "You took time to think about your experiences.",
+        color: "#8B6F47",
       },
     ];
   }
