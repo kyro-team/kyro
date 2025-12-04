@@ -14,7 +14,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { MessageBubble } from '../../components/chat/MessageBubble';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
-import { FollowUpButtons } from '../../components/chat/FollowUpButtons';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
 import { sendMessage, generateReflections } from '../../services/gemini';
 import {
@@ -133,11 +132,7 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
     }
   };
 
-  const handleYes = () => {
-    setMode('typing');
-  };
-
-  const handleNo = async () => {
+  const handleDoneReflecting = async () => {
     try {
       // Extract only user messages for reflection generation
       const userMessages = messages
@@ -169,10 +164,6 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
     } finally {
       setIsLoadingAI(false);
     }
-  };
-
-  const handleSpeakInstead = () => {
-    navigation.navigate('InputSwitching', { mode: 'speech' });
   };
 
   const handleBack = () => {
@@ -234,9 +225,17 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
             )}
           </ScrollView>
 
-          {/* Follow-up buttons (shown in followup mode) */}
+          {/* "I'm done reflecting!" button (shown in followup mode) */}
           {mode === 'followup' && (
-            <FollowUpButtons onYes={handleYes} onNo={handleNo} />
+            <View style={styles.doneButtonContainer}>
+              <TouchableOpacity 
+                style={styles.doneButton} 
+                onPress={handleDoneReflecting}
+                disabled={isLoadingAI}
+              >
+                <Text style={styles.doneButtonText}>I'm done reflecting!</Text>
+              </TouchableOpacity>
+            </View>
           )}
 
           {/* Input Bar */}
@@ -319,6 +318,25 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 16,
     fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textPrimary,
+  },
+  doneButtonContainer: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  doneButton: {
+    backgroundColor: colors.paperLight,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: 28,
+    borderWidth: 2.5,
+    borderColor: colors.textPrimary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  doneButtonText: {
+    fontSize: 18,
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
 });

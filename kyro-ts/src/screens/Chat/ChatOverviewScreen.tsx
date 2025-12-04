@@ -11,12 +11,12 @@ interface ChatOverviewScreenProps {
 
 const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) => {
   const activities = [
-    'You went to the park with Jamie.',
-    'You saw Mia and Bruklyn dance.',
+    'You finished your demo video for CS147.',
+    'You went to Big Game!',
     'You cancelled plans a bit more frequently.',
-    "You watched Sam's spoken word performance.",
-    "You didn't have any rest times on Tuesday and Thursdays",
-    'You went to karaoke with...',
+    "You rescheduled brunch with Grace to sleep in.",
+    "You didn't have any rest times on Tuesday and Thursdays.",
+    'You went to karaoke with Jamie.',
   ];
 
   const handleLetsTalk = () => {
