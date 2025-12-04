@@ -1,45 +1,129 @@
 // screens/chat/ChatThinkingScreen.tsx
-import React, { useEffect } from "react";
-import { View, ActivityIndicator, StyleSheet, ImageBackground } from "react-native";
+import React, { useEffect, useState } from "react";
+import { View, Text, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { GradientBackground } from "../../components/chat/GradientBackground";
+import { LoadingBar } from "../../components/chat/LoadingBar";
 import { generateReflections } from "../../services/gemini";
 
-import { colors, spacing } from "../../theme";
+import { colors, spacing, FONT_FAMILIES } from "../../theme";
 
-const ChatThinkingScreen = ({ navigation, route }) => {
+const LOADING_MESSAGES = [
+  "Thinking…",
+  "Processing your reflections…",
+  "Almost there…",
+  "Interesting...",
+];
+
+interface ChatThinkingScreenProps {
+  navigation: any;
+  route: {
+    params?: {
+      userMessages?: string[];
+    };
+  };
+}
+
+const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ 
+  navigation, 
+  route 
+}) => {
   const userMessages = route.params?.userMessages ?? [];
+  const [step, setStep] = useState(0);
+  const [progress, setProgress] = useState(0);
 
+  // Rotate loading text
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setStep((prev) => (prev + 1) % LOADING_MESSAGES.length);
+    }, 1200);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Simulate progress while generating
+  useEffect(() => {
+    const progressInterval = setInterval(() => {
+      setProgress((prev) => {
+        // Progress from 0 to 0.9, then wait for actual completion
+        if (prev < 0.9) {
+          return prev + 0.05;
+        }
+        return prev;
+      });
+    }, 150);
+
+    return () => clearInterval(progressInterval);
+  }, []);
+
+  // Run reflection generation
   useEffect(() => {
     run();
   }, []);
 
   const run = async () => {
-    const reflections = await generateReflections(userMessages);
+    try {
+      const reflections = await generateReflections(userMessages);
 
-    navigation.replace("ChatReflection", {
-      reflections,
-      userMessages,
-    });
+      // Complete the progress bar
+      setProgress(1);
+
+      // Small delay to show completion before navigating
+      setTimeout(() => {
+        navigation.replace("ChatReflection", {
+          reflections,
+          userMessages,
+        });
+      }, 300);
+    } catch (err) {
+      console.error("Thinking screen failed:", err);
+
+      // Complete the progress bar even on error
+      setProgress(1);
+
+      setTimeout(() => {
+        navigation.replace("ChatReflection", {
+          reflections: [
+            "You reflected thoughtfully on your day.",
+            "You expressed meaningful feelings.",
+            "You noticed something important to you.",
+          ],
+          userMessages,
+        });
+      }, 300);
+    }
   };
 
   return (
-    <ImageBackground
-      source={require("../../../assets/chat_loading_background.png")}
-      style={{ flex: 1 }}
-    >
+    <GradientBackground>
       <SafeAreaView style={styles.container}>
-        <ActivityIndicator size="large" color={colors.textPrimary} />
+        <View style={styles.content}>
+          <Text style={styles.loadingText}>{LOADING_MESSAGES[step]}</Text>
+          
+          <LoadingBar progress={progress} animated={true} />
+        </View>
       </SafeAreaView>
-    </ImageBackground>
+    </GradientBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  content: {
+    flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    padding: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.xl,
+  },
+  loadingText: {
+    fontSize: 32,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.textPrimary,
+    textAlign: "center",
   },
 });
 
