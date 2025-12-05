@@ -1,11 +1,25 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Modal, TouchableOpacity, ImageBackground } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ThisWeekCard } from '../../components/learn/ThisWeekCard';
-import { InsightCard } from '../../components/learn/InsightCard';
-import { SuggestionList } from '../../components/learn/SuggestionList';
-import { LearnMoreCarousel } from '../../components/learn/LearnMoreCarousel';
-import { colors, spacing, radii, FONT_FAMILIES } from '../../theme';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  Modal,
+  TouchableOpacity,
+  ImageBackground,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ThisWeekCard } from "../../components/learn/ThisWeekCard";
+import { InsightCard } from "../../components/learn/InsightCard";
+import { SuggestionList } from "../../components/learn/SuggestionList";
+import { LearnMoreCarousel } from "../../components/learn/LearnMoreCarousel";
+import { colors, spacing, radii, FONT_FAMILIES } from "../../theme";
+
+// Import lesson icons
+import MoodAndMusicIcon from "../../../assets/lessons-icons/mood-and-music.svg";
+import EnergyIcon from "../../../assets/lessons-icons/energy.svg";
+import BrainIcon from "../../../assets/lessons-icons/brain.svg";
+import LaughterIcon from "../../../assets/lessons-icons/laughter.svg";
 
 interface LearnScreenProps {
   navigation: any;
@@ -14,35 +28,39 @@ interface LearnScreenProps {
 // Static data
 const SUGGESTIONS = [
   {
-    id: '1',
-    text: 'Try scheduling team meetings after lunch when you\'re more energized, not first thing in the morning.',
+    id: "1",
+    text: "Try scheduling team meetings after lunch when you're more energized, not first thing in the morning.",
   },
   {
-    id: '2',
-    text: 'You have 4 group project hours scheduled. Consider blocking 15 minutes before each session for solo prep to feel less overwhelmed.',
+    id: "2",
+    text: "You have 4 group project hours scheduled. Consider blocking 15 minutes before each session for solo prep to feel less overwhelmed.",
   },
 ];
 
 const LEARN_MORE_ITEMS = [
   {
-    id: '1',
-    title: 'Mood and Music',
-    backgroundColor: '#FFE5F0',
+    id: "1",
+    title: "Mood and Music",
+    backgroundColor: "#FFE5F0",
+    icon: MoodAndMusicIcon,
   },
   {
-    id: '2',
-    title: 'Gratitude',
-    backgroundColor: '#E8F5E9',
+    id: "2",
+    title: "Energy & Kindness",
+    backgroundColor: "#E8F5E9",
+    icon: EnergyIcon,
   },
   {
-    id: '3',
-    title: 'How Movement Affects Your Energy',
-    backgroundColor: '#FFE5E5',
+    id: "3",
+    title: "Brain, Heart, Energy",
+    backgroundColor: "#FFE5E5",
+    icon: BrainIcon,
   },
   {
-    id: '4',
-    title: 'Laughter and Mental Health',
-    backgroundColor: '#FFF0E0',
+    id: "4",
+    title: "Laughter and Mental Health",
+    backgroundColor: "#FFF0E0",
+    icon: LaughterIcon,
   },
 ];
 
@@ -50,20 +68,20 @@ const LearnScreen: React.FC<LearnScreenProps> = ({ navigation }) => {
   const [showScoreModal, setShowScoreModal] = useState(false);
 
   const handleAddSuggestion = (id: string) => {
-    console.log('Add suggestion:', id);
+    console.log("Add suggestion:", id);
   };
 
   const handleDismissSuggestion = (id: string) => {
-    console.log('Dismiss suggestion:', id);
+    console.log("Dismiss suggestion:", id);
   };
 
   return (
     <ImageBackground
-      source={require('../../../assets/paper-texture.jpg')}
+      source={require("../../../assets/paper-texture.jpg")}
       style={styles.container}
       resizeMode="cover"
     >
-      <SafeAreaView style={styles.safeArea} edges={['top']}>
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Learn</Text>
@@ -129,12 +147,13 @@ const LearnScreen: React.FC<LearnScreenProps> = ({ navigation }) => {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>What's a Kyro Score?</Text>
             <Text style={styles.modalDescription}>
-              Your score reflects how well you're listening to yourself. It measures whether you're
-              noticing your emotional patterns and scheduling in ways that prevent burnout.
+              Your score reflects how well you're listening to yourself. It
+              measures whether you're noticing your emotional patterns and
+              scheduling in ways that prevent burnout.
             </Text>
             <Text style={styles.modalDescription}>
-              Higher scores mean you're staying aware and taking action when you need rest. It's
-              about self-awareness, not "productivity".
+              Higher scores mean you're staying aware and taking action when you
+              need rest. It's about self-awareness, not "productivity".
             </Text>
             <TouchableOpacity
               style={styles.okButton}
@@ -163,7 +182,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
@@ -178,28 +197,28 @@ const styles = StyleSheet.create({
   // Modal styles
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+    justifyContent: "center",
+    alignItems: "center",
     padding: spacing.xl,
   },
   modalContent: {
     backgroundColor: colors.paperLight,
     borderRadius: radii.xxl,
     padding: spacing.xl,
-    width: '100%',
+    width: "100%",
     maxWidth: 400,
   },
   modalTitle: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
   modalDescription: {
     fontSize: 16,
-    fontWeight: '400',
+    fontWeight: "400",
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 24,
@@ -209,12 +228,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryTeal,
     borderRadius: radii.pill,
     paddingVertical: spacing.md,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: spacing.md,
   },
   okButtonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.paperLight,
   },
