@@ -31,17 +31,17 @@ const LEARN_MORE_ITEMS = [
   },
   {
     id: '2',
-    title: 'Energy & Kindness',
+    title: 'Gratitude',
     backgroundColor: '#E8F5E9',
   },
   {
     id: '3',
-    title: 'YOUR BRAIN, YOUR HEART, AND YOUR ENERGY',
+    title: 'How Movement Affects Your Energy',
     backgroundColor: '#FFE5E5',
   },
   {
     id: '4',
-    title: 'Opening Laughter',
+    title: 'Laughter and Mental Health',
     backgroundColor: '#FFF0E0',
   },
 ];
