@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ImageBackground } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KyroScoreBadge } from '../../components/plan/KyroScoreBadge';
 import { colors, spacing, FONT_FAMILIES } from '../../theme';
@@ -17,7 +17,11 @@ const ScoreUpdateScreen: React.FC<ScoreUpdateScreenProps> = ({ navigation, route
   };
 
   return (
-    <View style={styles.container}>
+    <ImageBackground
+      source={require('../../../assets/paper-texture.jpg')}
+      style={styles.background}
+      resizeMode="cover"
+    >
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.content}>
           {/* Title */}
@@ -43,14 +47,13 @@ const ScoreUpdateScreen: React.FC<ScoreUpdateScreenProps> = ({ navigation, route
           </TouchableOpacity>
         </View>
       </SafeAreaView>
-    </View>
+    </ImageBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  background: {
     flex: 1,
-    backgroundColor: colors.backgroundTeal,
   },
   safeArea: {
     flex: 1,
