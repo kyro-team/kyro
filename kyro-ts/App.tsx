@@ -1,8 +1,8 @@
-import React from 'react';
-import { NavigationContainer } from '@react-navigation/native';
-import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { RootNavigator } from './src/navigation/RootNavigator';
+import React from "react";
+import { NavigationContainer } from "@react-navigation/native";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { RootNavigator } from "./src/navigation/RootNavigator";
 import {
   useFonts,
   DMSans_400Regular,
@@ -10,8 +10,8 @@ import {
   DMSans_600SemiBold,
   DMSans_700Bold,
   DMSans_900Black,
-} from '@expo-google-fonts/dm-sans';
-import * as SplashScreen from 'expo-splash-screen';
+} from "@expo-google-fonts/dm-sans";
+import * as SplashScreen from "expo-splash-screen";
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();

@@ -1,120 +1,21 @@
-import React from 'react';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet, View, Text } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { TabParamList } from './types';
-import { haptics } from '../utils/haptics';
+import React from "react";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import LoginScreen from "../screens/Auth/LoginScreen";
+import { RootNavigatorTabs } from "./RootNavigatorTabs";
 
-// Import screens
-import HomeScreen from '../screens/Home/HomeScreen';
-import LearnScreen from '../screens/Learn/LearnScreen';
-import { ChatNavigator } from './ChatNavigator';
-import { PlanNavigator } from './PlanNavigator';
+const Stack = createNativeStackNavigator();
 
-const Tab = createBottomTabNavigator<TabParamList>();
-
-interface TabIconProps {
-  focused: boolean;
-  iconName: keyof typeof Ionicons.glyphMap;
-  label: string;
-}
-
-const TabIcon: React.FC<TabIconProps> = ({ focused, iconName, label }) => {
-  React.useEffect(() => {
-    if (focused) {
-      haptics.selection();
-    }
-  }, [focused]);
+export const RootNavigator = () => {
+  // replace with your real auth state
+  const user = null;
 
   return (
-    <View style={styles.tabItem}>
-      <Ionicons
-        name={iconName}
-        size={28}
-        color={focused ? '#3D2817' : '#9B9187'}
-      />
-      <Text
-        style={[
-          styles.tabLabel,
-          { color: focused ? '#3D2817' : '#9B9187' },
-        ]}
-      >
-        {label}
-      </Text>
-    </View>
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      {user ? (
+        <Stack.Screen name="MainTabs" component={RootNavigatorTabs} />
+      ) : (
+        <Stack.Screen name="Login" component={LoginScreen} />
+      )}
+    </Stack.Navigator>
   );
 };
-
-export const RootNavigator: React.FC = () => {
-  return (
-    <Tab.Navigator
-      initialRouteName="Home"
-      screenOptions={{
-        headerShown: false,
-        tabBarShowLabel: false,
-        tabBarStyle: styles.tabBar,
-        tabBarHideOnKeyboard: true,
-      }}
-    >
-      <Tab.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} iconName="home" label="HOME" />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Talk"
-        component={ChatNavigator}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} iconName="people" label="CHAT" />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Plan"
-        component={PlanNavigator}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} iconName="calendar-outline" label="PLAN" />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Learn"
-        component={LearnScreen}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} iconName="chatbubbles" label="LEARN" />
-          ),
-        }}
-      />
-    </Tab.Navigator>
-  );
-};
-
-const styles = StyleSheet.create({
-  tabBar: {
-    backgroundColor: '#ECE6D3',
-    height: 65,
-    paddingTop: 8,
-    paddingBottom: 2,
-    borderTopWidth: 0,
-    elevation: 0,
-    shadowOpacity: 0,
-  },
-  tabItem: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 3,
-    minWidth: 70,
-  },
-  tabLabel: {
-    fontSize: 9,
-    fontWeight: '600',
-    letterSpacing: 0.2,
-  },
-});
