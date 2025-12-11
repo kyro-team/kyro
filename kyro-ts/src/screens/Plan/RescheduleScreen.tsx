@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   ImageBackground,
+  Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,6 +17,8 @@ interface RescheduleScreenProps {
   navigation: any;
   route: any;
 }
+
+type PickerType = "startDate" | "startTime" | "endDate" | "endTime" | null;
 
 const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
   navigation,
@@ -28,10 +31,9 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
     new Date(new Date().getTime() + 90 * 60000)
   );
 
-  const [showStartDatePicker, setShowStartDatePicker] = useState(false);
-  const [showStartTimePicker, setShowStartTimePicker] = useState(false);
-  const [showEndDatePicker, setShowEndDatePicker] = useState(false);
-  const [showEndTimePicker, setShowEndTimePicker] = useState(false);
+  // Temporary states for picker values before "Done" is pressed
+  const [tempDate, setTempDate] = useState(new Date());
+  const [activePicker, setActivePicker] = useState<PickerType>(null);
 
   const handleBack = () => {
     navigation.goBack();
@@ -55,7 +57,53 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
     const ampm = hours >= 12 ? "pm" : "am";
     const displayHours = hours % 12 || 12;
     const displayMinutes = minutes < 10 ? `0${minutes}` : minutes;
-    return `${displayHours}:${displayMinutes} ${ampm}`;
+    return `${displayHours}:${displayMinutes}${ampm}`;
+  };
+
+  const formatDate = (date: Date) => {
+    const months = [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
+    ];
+    return `${months[date.getMonth()]}, ${date.getDate()}`;
+  };
+
+  const openPicker = (type: PickerType) => {
+    if (type === "startDate" || type === "startTime") {
+      setTempDate(startDate);
+    } else if (type === "endDate" || type === "endTime") {
+      setTempDate(endDate);
+    }
+    setActivePicker(type);
+  };
+
+  const handlePickerDone = () => {
+    if (activePicker === "startDate" || activePicker === "startTime") {
+      setStartDate(tempDate);
+    } else if (activePicker === "endDate" || activePicker === "endTime") {
+      setEndDate(tempDate);
+    }
+    setActivePicker(null);
+  };
+
+  const handlePickerCancel = () => {
+    setActivePicker(null);
+  };
+
+  const handlePickerChange = (event: any, selectedDate?: Date) => {
+    if (selectedDate) {
+      setTempDate(selectedDate);
+    }
   };
 
   return (
@@ -129,13 +177,13 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
               <Text style={styles.timeLabel}>Start:</Text>
               <TouchableOpacity
                 style={styles.dateButton}
-                onPress={() => setShowStartDatePicker(true)}
+                onPress={() => openPicker("startDate")}
               >
-                <Text style={styles.buttonText}>November, 2nd</Text>
+                <Text style={styles.buttonText}>{formatDate(startDate)}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.timeButton}
-                onPress={() => setShowStartTimePicker(true)}
+                onPress={() => openPicker("startTime")}
               >
                 <Text style={styles.buttonText}>{formatTime(startDate)}</Text>
               </TouchableOpacity>
@@ -146,13 +194,13 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
               <Text style={styles.timeLabel}>End:</Text>
               <TouchableOpacity
                 style={styles.dateButton}
-                onPress={() => setShowEndDatePicker(true)}
+                onPress={() => openPicker("endDate")}
               >
-                <Text style={styles.buttonText}>November, 2nd</Text>
+                <Text style={styles.buttonText}>{formatDate(endDate)}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.timeButton}
-                onPress={() => setShowEndTimePicker(true)}
+                onPress={() => openPicker("endTime")}
               >
                 <Text style={styles.buttonText}>{formatTime(endDate)}</Text>
               </TouchableOpacity>
@@ -166,53 +214,45 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
               <Text style={styles.confirmButtonText}>Confirm</Text>
             </TouchableOpacity>
           </ScrollView>
-
-          {/* Date/Time Pickers */}
-          {showStartDatePicker && (
-            <DateTimePicker
-              value={startDate}
-              mode="date"
-              display="spinner"
-              onChange={(event, selectedDate) => {
-                setShowStartDatePicker(false);
-                if (selectedDate) setStartDate(selectedDate);
-              }}
-            />
-          )}
-          {showStartTimePicker && (
-            <DateTimePicker
-              value={startDate}
-              mode="time"
-              display="spinner"
-              onChange={(event, selectedDate) => {
-                setShowStartTimePicker(false);
-                if (selectedDate) setStartDate(selectedDate);
-              }}
-            />
-          )}
-          {showEndDatePicker && (
-            <DateTimePicker
-              value={endDate}
-              mode="date"
-              display="spinner"
-              onChange={(event, selectedDate) => {
-                setShowEndDatePicker(false);
-                if (selectedDate) setEndDate(selectedDate);
-              }}
-            />
-          )}
-          {showEndTimePicker && (
-            <DateTimePicker
-              value={endDate}
-              mode="time"
-              display="spinner"
-              onChange={(event, selectedDate) => {
-                setShowEndTimePicker(false);
-                if (selectedDate) setEndDate(selectedDate);
-              }}
-            />
-          )}
         </SafeAreaView>
+
+        {/* Modal Picker with Done Button */}
+        <Modal
+          visible={activePicker !== null}
+          transparent={true}
+          animationType="slide"
+        >
+          <View style={styles.modalOverlay}>
+            <View style={styles.pickerContainer}>
+              {/* Picker Header with Cancel and Done */}
+              <View style={styles.pickerHeader}>
+                <TouchableOpacity onPress={handlePickerCancel}>
+                  <Text style={styles.pickerCancelText}>Cancel</Text>
+                </TouchableOpacity>
+                <Text style={styles.pickerTitle}>
+                  {activePicker === "startDate" && "Start Date"}
+                  {activePicker === "startTime" && "Start Time"}
+                  {activePicker === "endDate" && "End Date"}
+                  {activePicker === "endTime" && "End Time"}
+                </Text>
+                <TouchableOpacity onPress={handlePickerDone}>
+                  <Text style={styles.pickerDoneText}>Done</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Date/Time Picker */}
+              {activePicker && (
+                <DateTimePicker
+                  value={tempDate}
+                  mode={activePicker.includes("Date") ? "date" : "time"}
+                  display="spinner"
+                  onChange={handlePickerChange}
+                  textColor={colors.textPrimary}
+                />
+              )}
+            </View>
+          </View>
+        </Modal>
       </View>
     </ImageBackground>
   );
@@ -400,6 +440,44 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.paperLight,
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+  },
+  pickerContainer: {
+    backgroundColor: colors.paperLight,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    paddingBottom: 40,
+  },
+  pickerHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.textSecondary,
+  },
+  pickerTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.textPrimary,
+  },
+  pickerCancelText: {
+    fontSize: 16,
+    fontWeight: "500",
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textSecondary,
+  },
+  pickerDoneText: {
+    fontSize: 16,
+    fontWeight: "700",
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.primaryTeal,
   },
 });
 

@@ -14,6 +14,7 @@ interface LearnMoreItem {
   id: string;
   title: string;
   imageUrl?: ImageSourcePropType;
+  icon?: React.ComponentType<any>;
   backgroundColor: string;
   content?: {
     title: string;
@@ -82,24 +83,20 @@ export const LearnMoreCarousel: React.FC<LearnMoreCarouselProps> = ({ items }) =
             key={item.id}
             style={[
               styles.card,
-              { backgroundColor: item.backgroundColor },
               index === 0 && styles.firstCard,
             ]}
             onPress={() => handleCardPress(item)}
             activeOpacity={0.7}
           >
-            {/* Abbreviation */}
-            <View style={styles.illustration}>
-              <Text style={styles.abbreviationText}>
-                {getAbbreviation(item.title)}
-              </Text>
-            </View>
-
-            <View style={styles.cardContent}>
-              <Text style={styles.cardTitle} numberOfLines={2}>
-                {item.title}
-              </Text>
-            </View>
+            {item.icon ? (
+              <item.icon width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
+            ) : (
+              <View style={[styles.placeholderCard, { backgroundColor: item.backgroundColor }]}>
+                <Text style={styles.abbreviationText}>
+                  {getAbbreviation(item.title)}
+                </Text>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </ScrollView>
@@ -146,37 +143,26 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   card: {
-    width: 160,
-    height: 220,
-    borderRadius: radii.xl,
-    padding: spacing.md,
+    width: 200,
+    height: 280,
+    borderRadius: radii.xxl,
+    overflow: 'hidden',
     ...shadows.card,
   },
   firstCard: {
     marginLeft: 0,
   },
-  illustration: {
-    flex: 1,
+  placeholderCard: {
+    width: '100%',
+    height: '100%',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: spacing.sm,
   },
   abbreviationText: {
     fontSize: 64,
     fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: 'rgba(0, 0, 0, 0.15)',
-  },
-  cardContent: {
-    paddingTop: spacing.sm,
-  },
-  cardTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    textAlign: 'center',
-    lineHeight: 20,
   },
 
   // Modal styles
