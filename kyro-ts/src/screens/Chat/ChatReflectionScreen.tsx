@@ -1,6 +1,13 @@
 // screens/chat/ChatReflectionScreen.tsx
 import React from "react";
-import { View, Text, StyleSheet, ScrollView, ImageBackground, TouchableOpacity } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  ImageBackground,
+  TouchableOpacity,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BackButton } from "../../components/chat/BackButton";
 import { ChatBubble } from "../../components/chat/ChatBubble";
@@ -9,16 +16,19 @@ import { colors, spacing, FONT_FAMILIES } from "../../theme";
 
 const ChatReflectionScreen = ({ navigation, route }) => {
   const reflections = route.params?.reflections ?? [];
-  const userMessages = route.params?.userMessages ?? [];
+  const reflectionItems = route.params?.reflectionItems ?? null;
+  const transcript = route.params?.transcript ?? "";
 
   const handleYes = () => {
     navigation.navigate("ChatAnythingElse");
   };
 
   const handleNo = () => {
+
     navigation.navigate("ChatSave", {
       reflections,
-      userMessages,
+      reflectionItems,
+      transcript,
     });
   };
 
@@ -74,7 +84,10 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   reflectionsContainer: { gap: spacing.md },
-  reflectionBubble: { paddingVertical: spacing.lg, paddingHorizontal: spacing.xl },
+  reflectionBubble: {
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.xl,
+  },
   reflectionText: {
     fontSize: 17,
     fontFamily: FONT_FAMILIES.dmSansRegular,

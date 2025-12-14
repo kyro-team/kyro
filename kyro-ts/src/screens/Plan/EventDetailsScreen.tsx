@@ -1,15 +1,25 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ImageBackground } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import React from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ScrollView,
+  ImageBackground,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { colors, spacing, FONT_FAMILIES } from "../../theme";
 
 interface EventDetailsScreenProps {
   navigation: any;
   route: any;
 }
 
-const EventDetailsScreen: React.FC<EventDetailsScreenProps> = ({ navigation, route }) => {
+const EventDetailsScreen: React.FC<EventDetailsScreenProps> = ({
+  navigation,
+  route,
+}) => {
   const event = route.params?.event;
 
   if (!event) {
@@ -29,21 +39,25 @@ const EventDetailsScreen: React.FC<EventDetailsScreenProps> = ({ navigation, rou
   };
 
   const handleApply = () => {
-    navigation.navigate('Reschedule', { event });
+    navigation.navigate("Reschedule", { event });
   };
 
   return (
     <ImageBackground
-      source={require('../../../assets/paper-texture.jpg')}
+      source={require("../../../assets/paper-texture.jpg")}
       style={styles.background}
       resizeMode="cover"
     >
       <View style={styles.container}>
-        <SafeAreaView style={styles.safeArea} edges={['top']}>
+        <SafeAreaView style={styles.safeArea} edges={["top"]}>
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={28} color={colors.textPrimary} />
+              <Ionicons
+                name="arrow-back"
+                size={28}
+                color={colors.textPrimary}
+              />
             </TouchableOpacity>
           </View>
 
@@ -57,7 +71,10 @@ const EventDetailsScreen: React.FC<EventDetailsScreenProps> = ({ navigation, rou
             <View style={styles.eventCard}>
               {/* Title Section */}
               <Text style={styles.eventTitle}>{event.title}</Text>
-              <Text style={styles.eventSubtitle}>at {event.time.split(' - ')[0]}</Text>
+              <Text style={styles.eventSubtitle}>at {event.location}</Text>
+              <Text style={styles.eventTime}>
+                {event.start} – {event.end}
+              </Text>
               <Text style={styles.eventTime}>{event.time}</Text>
 
               {/* Score Badge */}
@@ -78,18 +95,25 @@ const EventDetailsScreen: React.FC<EventDetailsScreenProps> = ({ navigation, rou
               {event.warning && (
                 <View style={styles.messageSection}>
                   <Text style={styles.suggestionText}>
-                    Suggestion: Reschedule this event for at least an hour later.
+                    Suggestion: Reschedule this event for at least an hour
+                    later.
                   </Text>
                 </View>
               )}
 
               {/* Action Buttons */}
               <View style={styles.actionButtons}>
-                <TouchableOpacity style={styles.ignoreButton} onPress={handleIgnore}>
+                <TouchableOpacity
+                  style={styles.ignoreButton}
+                  onPress={handleIgnore}
+                >
                   <Text style={styles.ignoreButtonText}>Ignore</Text>
                 </TouchableOpacity>
-                
-                <TouchableOpacity style={styles.applyButton} onPress={handleApply}>
+
+                <TouchableOpacity
+                  style={styles.applyButton}
+                  onPress={handleApply}
+                >
                   <Text style={styles.applyButtonText}>Apply</Text>
                 </TouchableOpacity>
               </View>
@@ -107,15 +131,15 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   safeArea: {
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
@@ -134,21 +158,21 @@ const styles = StyleSheet.create({
   },
   eventTitle: {
     fontSize: 32,
-    fontWeight: '700',
+    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   eventSubtitle: {
     fontSize: 16,
-    fontWeight: '400',
+    fontWeight: "400",
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   eventTime: {
     fontSize: 14,
-    fontWeight: '400',
+    fontWeight: "400",
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textSecondary,
     marginBottom: spacing.xl,
@@ -159,21 +183,21 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     borderWidth: 3,
     borderColor: colors.textPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    alignSelf: 'center',
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "center",
     marginBottom: spacing.xl,
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   scoreNumber: {
     fontSize: 36,
-    fontWeight: '700',
+    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
   scoreLabel: {
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: "600",
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
     letterSpacing: 1,
@@ -183,7 +207,7 @@ const styles = StyleSheet.create({
   },
   messageText: {
     fontSize: 15,
-    fontWeight: '400',
+    fontWeight: "400",
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 22,
@@ -191,29 +215,29 @@ const styles = StyleSheet.create({
   },
   suggestionText: {
     fontSize: 15,
-    fontWeight: '500',
+    fontWeight: "500",
     fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
     lineHeight: 22,
   },
   actionButtons: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.md,
     marginTop: spacing.xl,
   },
   ignoreButton: {
     flex: 1,
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     borderWidth: 2.5,
     borderColor: colors.textPrimary,
     borderRadius: 100,
     paddingVertical: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   ignoreButtonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
   },
@@ -224,9 +248,9 @@ const styles = StyleSheet.create({
     borderColor: colors.textPrimary,
     borderRadius: 100,
     paddingVertical: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -234,7 +258,7 @@ const styles = StyleSheet.create({
   },
   applyButtonText: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.paperLight,
   },

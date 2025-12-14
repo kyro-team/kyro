@@ -1,7 +1,14 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated, ImageBackground } from 'react-native';
-import { SuggestionCard, Suggestion } from './SuggestionCard';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Animated,
+  ImageBackground,
+} from "react-native";
+import { SuggestionCard, Suggestion } from "./SuggestionCard";
+import { colors, spacing, FONT_FAMILIES } from "../../theme";
 
 interface SuggestionDrawerProps {
   suggestions: Suggestion[];
@@ -22,59 +29,49 @@ export const SuggestionDrawer: React.FC<SuggestionDrawerProps> = ({
 
   return (
     <View style={styles.container}>
-      <ImageBackground
-        source={require('../../../assets/paper-texture.jpg')}
-        style={styles.backgroundImage}
-        resizeMode="cover"
-      >
-        <TouchableOpacity onPress={toggleExpanded} style={styles.header}>
-          <Text style={styles.title}>Kyro's Calendar Suggestions</Text>
-          {!isExpanded && <Text style={styles.dragText}>Drag to expand</Text>}
-        </TouchableOpacity>
+      <TouchableOpacity onPress={toggleExpanded} style={styles.header}>
+        <Text style={styles.title}>Kyro's Calendar Suggestions</Text>
+        {!isExpanded && <Text style={styles.dragText}>Tap to expand</Text>}
+      </TouchableOpacity>
 
-        {isExpanded && (
-          <View style={styles.content}>
-            {suggestions.map((suggestion) => (
-              <SuggestionCard
-                key={suggestion.id}
-                suggestion={suggestion}
-                onAdd={() => onAddSuggestion(suggestion.id)}
-                onDismiss={() => onDismissSuggestion(suggestion.id)}
-              />
-            ))}
-          </View>
-        )}
-
-        <View style={styles.dragHandle} />
-      </ImageBackground>
+      {isExpanded && (
+        <View style={styles.content}>
+          {suggestions.map((suggestion) => (
+            <SuggestionCard
+              key={suggestion.id}
+              suggestion={suggestion}
+              onAdd={() => onAddSuggestion(suggestion.id)}
+              onDismiss={() => onDismissSuggestion(suggestion.id)}
+            />
+          ))}
+        </View>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    overflow: 'hidden',
+    overflow: "hidden",
+    backgroundColor: "transparent", // or any bg
+    maxHeight: "50%", // optional: limit max height
+    padding: spacing.md,
+    marginTop: spacing.sm,
   },
-  backgroundImage: {
-    paddingTop: spacing.lg,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: 100,
-  },
+
   header: {
     marginBottom: spacing.md,
   },
   title: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
     marginBottom: 4,
   },
   dragText: {
     fontSize: 13,
-    fontWeight: '400',
+    fontWeight: "400",
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textSecondary,
   },
@@ -84,9 +81,9 @@ const styles = StyleSheet.create({
   dragHandle: {
     width: 40,
     height: 4,
-    backgroundColor: 'rgba(61, 40, 23, 0.3)',
+    backgroundColor: "rgba(61, 40, 23, 0.3)",
     borderRadius: 2,
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: spacing.md,
   },
 });

@@ -5,7 +5,10 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { GradientBackground } from "../../components/chat/GradientBackground";
 import { LoadingBar } from "../../components/chat/LoadingBar";
-import { generateReflections } from "../../services/gemini";
+import {
+  generateReflections,
+  parseReflectionIntoItems,
+} from "../../services/gemini";
 
 import { colors, spacing, FONT_FAMILIES } from "../../theme";
 
@@ -25,9 +28,9 @@ interface ChatThinkingScreenProps {
   };
 }
 
-const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({ 
-  navigation, 
-  route 
+const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({
+  navigation,
+  route,
 }) => {
   const userMessages = route.params?.userMessages ?? [];
   const [step, setStep] = useState(0);
@@ -63,33 +66,43 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({
   }, []);
 
   const run = async () => {
-    try {
-      const reflections = await generateReflections(userMessages);
+    const transcript = userMessages.join("\n");
 
-      // Complete the progress bar
+    try {
+      // 1. Generate reflections
+      const reflections = await generateReflections(transcript);
+
+      // 2. Parse them into structured items
+      const reflectionItems = await parseReflectionIntoItems(transcript);
+
+      // 3. Complete progress
       setProgress(1);
 
-      // Small delay to show completion before navigating
+      // 4. Navigate with both
       setTimeout(() => {
         navigation.replace("ChatReflection", {
           reflections,
+          reflectionItems,
           userMessages,
         });
       }, 300);
     } catch (err) {
       console.error("Thinking screen failed:", err);
 
-      // Complete the progress bar even on error
       setProgress(1);
+
+      // Fallback reflections
+      const fallbackReflections = [
+        "You reflected thoughtfully on your day.",
+        "You expressed meaningful feelings.",
+        "You noticed something important to you.",
+      ];
 
       setTimeout(() => {
         navigation.replace("ChatReflection", {
-          reflections: [
-            "You reflected thoughtfully on your day.",
-            "You expressed meaningful feelings.",
-            "You noticed something important to you.",
-          ],
-          userMessages,
+          reflections: fallbackReflections,
+          reflectionItems: null,
+          transcript,
         });
       }, 300);
     }
@@ -100,7 +113,7 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({
       <SafeAreaView style={styles.container}>
         <View style={styles.content}>
           <Text style={styles.loadingText}>{LOADING_MESSAGES[step]}</Text>
-          
+
           <LoadingBar progress={progress} animated={true} />
         </View>
       </SafeAreaView>

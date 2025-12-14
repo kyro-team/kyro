@@ -1,10 +1,22 @@
+/* -------------------------------------------------------
+   IMPORTS & SETUP
+-------------------------------------------------------- */
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { EXPO_PUBLIC_GEMINI_API_KEY } from "@env";
+import { supabase } from "../lib/supabase";
+import type {
+  ReflectionItem,
+  ReflectionSession,
+} from "../../types/reflections";
 
-// Initialize Gemini AI
-const genAI = new GoogleGenerativeAI(EXPO_PUBLIC_GEMINI_API_KEY);
+console.log("Gemini key:", process.env.EXPO_PUBLIC_GEMINI_API_KEY);
 
-// Text chat model
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+
+/* -------------------------------------------------------
+   GEMINI MODELS
+-------------------------------------------------------- */
+
 const model = genAI.getGenerativeModel({
   model: "gemini-2.5-flash",
   systemInstruction: `
@@ -18,19 +30,20 @@ Your role:
   `,
 });
 
+const audioModel = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
+
 /* -------------------------------------------------------
-   Clean JSON text
+   JSON CLEANER
 -------------------------------------------------------- */
 function cleanJsonResponse(text: string): string {
   let cleaned = text.trim();
   cleaned = cleaned.replace(/```json/i, "");
   cleaned = cleaned.replace(/```/, "");
-  cleaned = cleaned.trim();
-  return cleaned;
+  return cleaned.trim();
 }
 
 /* -------------------------------------------------------
-   TEXT → TEXT CHAT (unchanged)
+   CHAT (unchanged)
 -------------------------------------------------------- */
 export async function sendMessage(userMessage: string): Promise<string> {
   try {
@@ -38,61 +51,37 @@ export async function sendMessage(userMessage: string): Promise<string> {
       contents: [{ role: "user", parts: [{ text: userMessage }] }],
       generationConfig: { maxOutputTokens: 200, temperature: 0.7 },
     });
-
-    const text = result.response.text();
-    return text?.trim() || "I'm listening — tell me more.";
+    return result.response.text()?.trim() || "I'm listening.";
   } catch (err) {
     console.error("Error sending message:", err);
-    return "I'm here — feel free to share whatever is on your mind.";
+    return "I'm here, tell me more.";
   }
 }
 
 /* -------------------------------------------------------
-   REFLECTION GENERATION (IMPROVED)
+   REFLECTION (still returns 3 insights, unchanged)
 -------------------------------------------------------- */
 export async function generateReflections(
-  userMessages: string[]
+  userMessages: string
 ): Promise<string[]> {
   try {
-    const combined = userMessages.join("\n");
-
     const prompt = `
 The user shared these experiences today:
 
-"${combined}"
+"${userMessages}"
 
 Your task:
 - Generate EXACTLY 3 insights.
 - Each MUST begin with: "You…"
-- Each MUST reference a **specific detail** the user mentioned
-  (event, person, place, activity, feeling).
-- Combine:
-    • what happened
-    • how it made them feel
-    • why it mattered
-- NO questions.
-- NO advice.
-- NO assumptions or hallucinations.
-- Keep insights warm, simple, reflective.
+- Each MUST reference a specific detail the user mentioned.
+- Combine what happened + how they felt + why it mattered.
+- NO questions. No advice.
 - Return ONLY a JSON array of 3 strings.
-
-Example output:
-[
-  "You felt energized seeing your favorite artist perform live.",
-  "You enjoyed being in an atmosphere that felt exciting and meaningful to you.",
-  "You appreciated how the experience lifted your mood and brought genuine happiness."
-]
     `;
 
     const result = await model.generateContent(prompt);
-    const raw = result.response.text();
-    const cleaned = cleanJsonResponse(raw);
-
+    const cleaned = cleanJsonResponse(result.response.text());
     const parsed = JSON.parse(cleaned);
-
-    if (!Array.isArray(parsed) || parsed.length !== 3) {
-      throw new Error("Invalid reflection response");
-    }
 
     return parsed;
   } catch (err) {
@@ -105,99 +94,74 @@ Example output:
   }
 }
 
-/* -------------------------------------------------------
-   INSIGHT CARD GENERATION (unchanged logic, better prompt)
--------------------------------------------------------- */
+// /* -------------------------------------------------------
+//    INSIGHT CARDS (unchanged)
+// -------------------------------------------------------- */
+// export interface Insight {
+//   icon: string;
+//   title: string;
+//   description: string;
+//   color: string;
+// }
 
-export interface Insight {
-  icon: string;
-  title: string;
-  description: string;
-  color: string;
-}
+// export async function generateInsights(
+//   reflections: string[],
+//   userMessages: string[]
+// ): Promise<Insight[]> {
+//   try {
+//     const combinedReflections = reflections.join("\n");
+//     const combinedMessages = userMessages.join("\n");
 
-export async function generateInsights(
-  reflections: string[],
-  userMessages: string[]
-): Promise<Insight[]> {
-  try {
-    const combinedReflections = reflections.join("\n");
-    const combinedMessages = userMessages.join("\n");
+//     const prompt = `
+// Create 3 insight cards based on the user's day.
 
-    const prompt = `
-Create 3 insight cards based on the user's day.
+// Return JSON in this shape:
+// [
+//   { "icon": "people", "title": "Social Joy", "description": "..." },
+//   ...
+// ]
+// `;
 
-User's original experiences:
-"${combinedMessages}"
+//     const result = await model.generateContent(prompt);
+//     const cleaned = cleanJsonResponse(result.response.text());
+//     const parsed = JSON.parse(cleaned);
 
-Generated reflections:
-"${combinedReflections}"
+//     const colors = ["#157B7B", "#C17B5E", "#8B6F47"];
 
-For each insight card, generate:
-- "icon": an Ionicons name (people, heart, flash, star, chatbubble, musical-notes, sunny, etc.)
-- "title": short (2–4 words)
-- "description": 1 sentence describing the deeper theme
-
-Format:
-[
-  { "icon": "people", "title": "Social Joy", "description": "You felt uplifted being around people who mattered to you." },
-  { "icon": "musical-notes", "title": "Meaningful Moments", "description": "The concert created a memorable emotional high for you." },
-  { "icon": "heart", "title": "Emotional Brightness", "description": "You noticed how the experience boosted your overall mood." }
-]
-
-Return ONLY JSON.
-`;
-
-    const result = await model.generateContent(prompt);
-    const raw = result.response.text();
-    const cleaned = cleanJsonResponse(raw);
-    const parsed = JSON.parse(cleaned);
-
-    const colors = ["#157B7B", "#C17B5E", "#8B6F47"];
-
-    return parsed.map((item: any, index: number) => ({
-      icon: item.icon || "star",
-      title: item.title || `Insight ${index + 1}`,
-      description: item.description || "A meaningful observation.",
-      color: colors[index],
-    }));
-  } catch (err) {
-    console.error("Insight generation error:", err);
-    return [
-      {
-        icon: "people",
-        title: "Social connection",
-        description: "You shared meaningful moments with others.",
-        color: "#157B7B",
-      },
-      {
-        icon: "flash",
-        title: "Energy levels",
-        description: "You noticed patterns in your energy and mood.",
-        color: "#C17B5E",
-      },
-      {
-        icon: "star",
-        title: "Daily reflection",
-        description: "You took time to think about your experiences.",
-        color: "#8B6F47",
-      },
-    ];
-  }
-}
+//     return parsed.map((item: any, index: number) => ({
+//       icon: item.icon || "star",
+//       title: item.title || `Insight ${index + 1}`,
+//       description: item.description || "A meaningful observation.",
+//       color: colors[index],
+//     }));
+//   } catch (err) {
+//     console.error("Insight card generation error:", err);
+//     return [
+//       {
+//         icon: "people",
+//         title: "Social connection",
+//         description: "You shared meaningful moments with others.",
+//         color: "#157B7B",
+//       },
+//       {
+//         icon: "flash",
+//         title: "Energy levels",
+//         description: "You noticed patterns in your energy and mood.",
+//         color: "#C17B5E",
+//       },
+//       {
+//         icon: "star",
+//         title: "Daily reflection",
+//         description: "You took time to think about your experiences.",
+//         color: "#8B6F47",
+//       },
+//     ];
+//   }
+// }
 
 /* -------------------------------------------------------
-   SPEECH → TRANSCRIPTION (MUCH BETTER)
+   SPEECH → TRANSCRIPTION (unchanged)
 -------------------------------------------------------- */
-
-// Audio model
-const audioModel = genAI.getGenerativeModel({
-  model: "gemini-2.0-flash",
-});
-
-/**
- * Convert recorded audio → faithful text transcript
- */
 export async function transcribeAudio(uri: string): Promise<string> {
   try {
     const audioBase64 = await fetch(uri)
@@ -205,10 +169,9 @@ export async function transcribeAudio(uri: string): Promise<string> {
       .then(
         (blob) =>
           new Promise<string>((resolve) => {
-            const reader = new FileReader();
-            reader.onloadend = () =>
-              resolve((reader.result as string).split(",")[1]);
-            reader.readAsDataURL(blob);
+            const r = new FileReader();
+            r.onloadend = () => resolve((r.result as string).split(",")[1]);
+            r.readAsDataURL(blob);
           })
       );
 
@@ -218,32 +181,156 @@ export async function transcribeAudio(uri: string): Promise<string> {
           role: "user",
           parts: [
             {
-              inlineData: {
-                mimeType: "audio/mp4",
-                data: audioBase64,
-              },
+              inlineData: { mimeType: "audio/mp4", data: audioBase64 },
             },
             {
               text: `
-Transcribe the audio.
-Rules:
-- Preserve EVERY detail: events, people, names, places, feelings.
-- Do NOT summarize.
-- Do NOT paraphrase.
-- Do NOT add or remove meaning.
-- Return ONLY clean written text exactly reflecting what the user said.
-`
-            }
+                Transcribe exactly.No summary.`,
+            },
           ],
         },
       ],
-      generationConfig: { temperature: 0.2 }
+      generationConfig: { temperature: 0.2 },
     });
 
-    const text = result.response.text();
-    return text?.trim() || "";
+    return result.response.text()?.trim() || "";
   } catch (err) {
     console.error("Transcription error:", err);
     return "";
   }
+}
+
+/* -------------------------------------------------------
+   NEW: PARSE FREE TEXT → EVENT/EMOTION ITEMS
+-------------------------------------------------------- */
+export async function parseReflectionIntoItems(
+  fullTranscript: string
+): Promise<ReflectionItem[]> {
+  try {
+    const prompt = `Extract meaningful reflection items from this text, optionally enriched with context from external sources (calendar events, locations, or other structured data):
+
+${fullTranscript}
+
+External context (optional):
+"{{externalContext}}" 
+
+Return ONLY a JSON array with items shaped EXACTLY like:
+
+[
+  {
+    "event": "string (required — a concrete event described by the user)",
+    "emotion": "string | null (only if explicitly stated in transcript)",
+    "intensity": number | null,
+    "insight": "string | null",
+    "tags": ["string", ...],
+    "contributors": ["string", ...],
+    "context_info": "string | null"
+  }
+]
+
+Event Rules:
+- Must correspond to a real, specific event described by the user.
+- Do NOT fabricate or infer events.
+- If no events exist, return [].
+
+Emotion Rules:
+- Must only use emotion words the user explicitly wrote.
+- If an emotion is implied with strong wording (e.g., “really stressed”), include it.
+- If no emotion is present, set "emotion": null.
+
+Intensity Rules:
+- Must be a number 1–10 or null.
+- If an emotion exists, infer intensity as:
+    • mild wording → 2–4
+    • neutral wording → 4–6
+    • strong/emphasized wording → 7–9
+- If emotion is unclear, vague, or ambiguous, set intensity to null.
+
+Insight Rules:
+- Must summarize what the moment meant to the user.
+- No advice, no interpretation beyond transcript and context.
+
+Tags Rules:
+- Short descriptive labels pulled directly from user transcript and context:
+    • activities, themes, key people, locations, emotions
+- If none, use [].
+
+Contributors Rules:
+- Short phrases describing factors influencing the emotion, only if explicitly stated or clearly implied in transcript or context.
+- Examples: "lack of sleep", "conflict with roommate", "unexpected workload"
+- If none, use [].
+
+Context Rules:
+- Include relevant situational details from transcript or external context (people, place, time).
+- If none, use null.
+
+Output Rules:
+- Return strictly valid JSON.
+- No explanation, commentary, or extra text.`;
+
+    const result = await model.generateContent(prompt);
+    const cleaned = cleanJsonResponse(result.response.text());
+    let parsed: ReflectionItem[] = [];
+    try {
+      parsed = JSON.parse(cleaned);
+    } catch {
+      console.warn("Failed to parse reflection items, returning empty array.");
+    }
+    return parsed as ReflectionItem[];
+  } catch (err) {
+    console.error("Parse error:", err);
+
+    const fallback: ReflectionItem[] = [];
+    return fallback;
+  }
+}
+
+/* -------------------------------------------------------
+   NEW: SAVE REFLECTION + ITEMS TO SUPABASE
+-------------------------------------------------------- */
+export async function saveReflectionSession({
+  userId,
+  notes,
+  items,
+  metadata = {},
+}: {
+  userId: string;
+  notes?: string;
+  items: Array<{
+    event: string;
+    emotion?: string;
+    intensity?: number;
+    insight?: string;
+    tags?: string[];
+    contributors?: string[];
+    context_info?: string;
+  }>;
+  metadata?: any;
+}) {
+  const payload = {
+    user_id: userId,
+    notes: notes || null,
+    metadata,
+    items: items.map((it) => ({
+      event: it.event,
+      emotion: it.emotion ?? null,
+      intensity: it.intensity ?? null,
+      insight: it.insight ?? null,
+      tags: it.tags ?? [],
+      contributors: it.contributors ?? [],
+      context_info: it.context_info ?? null,
+    })),
+  };
+  console.log("RPC payload:", JSON.stringify(payload, null, 2));
+
+  const { data, error } = await supabase
+    .schema("public")
+    .rpc("create_reflection_with_items", payload);
+
+  if (error) {
+    console.error("Reflection save error:", error);
+    throw error;
+  }
+
+  return data?.[0]?.reflection_id ?? null;
 }

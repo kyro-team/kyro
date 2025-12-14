@@ -34,7 +34,7 @@ const ChatConfirmationScreen: React.FC = () => {
   const handleView = () => {
     navigation.navigate('ViewReflection' as never, {
       reflections,
-      userMessages,
+      transcript,
     } as never);
   };
 

@@ -1,13 +1,23 @@
 import React, { useState } from "react";
-import { StyleSheet, ScrollView, ImageBackground } from "react-native";
+import {
+  StyleSheet,
+  ScrollView,
+  ImageBackground,
+  View,
+  TouchableOpacity,
+} from "react-native";
 import { ScreenContainer } from "../../components/layout/ScreenContainer";
 import { CalendarHeader } from "../../components/calendar/CalendarHeader";
 import { EventBlock } from "../../components/calendar/EventBlock";
 import { SuggestionDrawer } from "../../components/suggestions/SuggestionDrawer";
 import { Event } from "../../components/calendar/EventCard";
 import { Suggestion } from "../../components/suggestions/SuggestionCard";
-import { colors } from "../../theme";
+import { colors, spacing, textStyles } from "../../theme";
 import { HomeScreenProps } from "../../navigation/types";
+import { supabase } from "../../lib/supabase";
+import { useEffect } from "react";
+import { Text } from "react-native";
+import MaskGroup from "../../components/calendar/DynamicPrev";
 
 const HomeScreen: React.FC<HomeScreenProps> = () => {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([
@@ -59,6 +69,27 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
       endTime: "1:30pm",
     },
   ];
+  const [firstName, setFirstName] = useState<string | null>(null);
+  const fetchProfile = async () => {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("first_name")
+      .eq("id", user.id)
+      .single();
+
+    if (!error && data) {
+      setFirstName(data.first_name);
+    }
+  };
+  useEffect(() => {
+    fetchProfile();
+  }, []);
 
   const handleDayPress = (date: number) => {
     console.log("Selected date:", date);
@@ -86,27 +117,31 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         style={styles.backgroundImage}
         resizeMode="cover"
       >
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
-          <CalendarHeader
-            month="November"
-            year={2025}
-            days={days}
-            onDayPress={handleDayPress}
-          />
+        <View style={styles.scrollView}>
+          <View style={{ paddingHorizontal: 18 }}>
+            {firstName && (
+              <Text style={styles.title}> Hello {firstName}, </Text>
+            )}
+            <Text style={styles.body}>
+              Here's what you got coming up today!
+            </Text>
 
-          <EventBlock events={events} />
+            {/* <CalendarHeader
+              month="November"
+              year={2025}
+              days={days}
+              onDayPress={handleDayPress}
+            /> */}
+          </View>
+          <MaskGroup />
+          {/* <EventBlock events={events} /> */}
 
           <SuggestionDrawer
             suggestions={suggestions}
             onAddSuggestion={handleAddSuggestion}
             onDismissSuggestion={handleDismissSuggestion}
           />
-        </ScrollView>
+        </View>
       </ImageBackground>
     </ScreenContainer>
   );
@@ -120,9 +155,20 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flex: 1,
+    display: "flex",
+    paddingTop: 80, // Safe area padding for status bar
   },
-  scrollContent: {
-    paddingTop: 40, // Safe area padding for status bar
+  title: {
+    fontSize: 40,
+    fontFamily: "DMSans_900Black",
+    color: "#3D2817",
+    textAlign: "left",
+    marginTop: spacing.lg,
+  },
+  body: {
+    ...textStyles.body,
+    marginBottom: spacing.lg,
+    paddingLeft: 10,
   },
 });
 

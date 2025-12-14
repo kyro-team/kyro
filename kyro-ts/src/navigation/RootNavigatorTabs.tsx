@@ -8,8 +8,11 @@ import { haptics } from "../utils/haptics";
 // Import screens
 import HomeScreen from "../screens/Home/HomeScreen";
 import LearnScreen from "../screens/Learn/LearnScreen";
+import Profile from "../screens/Profile";
+
 import { ChatNavigator } from "./ChatNavigator";
 import { PlanNavigator } from "./PlanNavigator";
+import { colors } from "../theme";
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -17,6 +20,7 @@ interface TabIconProps {
   focused: boolean;
   iconName: keyof typeof Ionicons.glyphMap;
   label: string;
+  isCenter?: boolean;
 }
 
 const TabIcon: React.FC<TabIconProps> = ({ focused, iconName, label }) => {
@@ -54,15 +58,6 @@ export const RootNavigatorTabs: React.FC = () => {
       }}
     >
       <Tab.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} iconName="home" label="HOME" />
-          ),
-        }}
-      />
-      <Tab.Screen
         name="Talk"
         component={ChatNavigator}
         options={{
@@ -85,11 +80,29 @@ export const RootNavigatorTabs: React.FC = () => {
         }}
       />
       <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} iconName="home" label="HOME" />
+          ),
+        }}
+      />
+      <Tab.Screen
         name="Learn"
         component={LearnScreen}
         options={{
           tabBarIcon: ({ focused }) => (
             <TabIcon focused={focused} iconName="chatbubbles" label="LEARN" />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={Profile}
+        options={{
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} iconName="person" label="PROFILE" />
           ),
         }}
       />
@@ -99,8 +112,8 @@ export const RootNavigatorTabs: React.FC = () => {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: "#ECE6D3",
-    height: 65,
+    backgroundColor: colors.paperLight,
+    height: 80,
     paddingTop: 8,
     paddingBottom: 2,
     borderTopWidth: 0,

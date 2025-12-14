@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useContext, useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -11,11 +11,74 @@ import {
 import { ScreenContainer } from "../../components/layout/ScreenContainer";
 import { colors, spacing, textStyles } from "../../theme";
 import { LinearGradient } from "expo-linear-gradient";
+import { supabase } from "../../lib/supabase";
+import { AuthContext } from "../../../context/AuthContext";
+import type { User } from "@supabase/supabase-js";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
-export default function LoginScreen({ navigation }: { navigation: any }) {
-  const handleGoogleSignIn = () => {
+type RootStackParamList = {
+  Login: undefined;
+  SignupScreen: undefined;
+  MainTabs: undefined;
+  // add other screens here
+};
+
+type LoginScreenNavigationProp = NativeStackNavigationProp<
+  RootStackParamList,
+  "Login"
+>;
+
+interface LoginScreenProps {
+  navigation: LoginScreenNavigationProp;
+}
+
+export default function LoginScreen({ navigation }: LoginScreenProps) {
+  // navigation is now typed, not any
+  const [loading, setLoading] = useState(false);
+  const { user, setUser } = useContext(AuthContext);
+  const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  // inside LoginScreen
+
+  useEffect(() => {
+    if (user) {
+      // if user is logged in, go to MainTabs
+      navigation.navigate("MainTabs");
+    }
+  }, [user]);
+
+  const handleGoogleSignIn = async () => {
     // TODO: Add real Google Auth
-    navigation.replace("MainTabs");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: "yourapp://auth-callback" }, // configure deep linking
+    });
+    if (error) setError(error.message);
+  };
+
+  const handleEmailSignIn = async () => {
+    setLoading(true);
+    setError(null);
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+      return;
+    }
+
+    if (data?.session?.user) {
+      setUser(data.session.user); // <-- this updates the context
+      console.log("Login success:", data.session.user);
+      navigation.navigate("MainTabs");
+    }
   };
 
   return (
@@ -47,7 +110,13 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
           </View>
 
           {/* AUTH CARD */}
+
           <View style={styles.authCard}>
+            {error && (
+              <Text style={{ color: "red", marginBottom: spacing.sm }}>
+                {error}
+              </Text>
+            )}
             {/* EMAIL INPUT */}
             <Text style={styles.inputLabel}>Email</Text>
             <View style={styles.inputWrapper}>
@@ -57,6 +126,8 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 style={styles.input}
+                value={email}
+                onChangeText={setEmail}
               />
             </View>
 
@@ -68,12 +139,20 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
                 placeholderTextColor="rgba(0,0,0,0.4)"
                 secureTextEntry
                 style={styles.input}
+                value={password}
+                onChangeText={setPassword}
               />
             </View>
 
             {/* SIGN IN BUTTON */}
-            <TouchableOpacity style={styles.loginButton} activeOpacity={0.85}>
-              <Text style={styles.loginButtonText}>Sign In</Text>
+            <TouchableOpacity
+              style={styles.loginButton}
+              onPress={handleEmailSignIn}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.loginButtonText}>
+                {loading ? "Signing in..." : "Sign In"}
+              </Text>
             </TouchableOpacity>
 
             {/* DIVIDER */}
@@ -91,7 +170,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
             >
               <Image
                 source={{
-                  uri: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Google_%22G%22_Logo.svg/512px-Google_%22G%22_Logo.svg.png",
+                  uri: "https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg",
                 }}
                 style={styles.googleLogo}
               />
@@ -99,6 +178,18 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
                 Sign in with Google
               </Text>
             </TouchableOpacity>
+            {/* SIGN UP LINK */}
+            <View style={{ marginTop: spacing.lg, alignItems: "center" }}>
+              <Text style={styles.signupText}>
+                Don’t have an account?{" "}
+                <Text
+                  style={styles.link}
+                  onPress={() => navigation.navigate("SignupScreen")}
+                >
+                  Sign up
+                </Text>
+              </Text>
+            </View>
           </View>
 
           {/* FOOTER */}
@@ -135,7 +226,6 @@ const styles = StyleSheet.create({
   title: {
     ...textStyles.heading1,
     color: colors.textPrimary,
-    textAlign: "center",
     marginBottom: spacing.sm,
   },
 
@@ -158,6 +248,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 3,
     marginBottom: spacing.xxl,
+    opacity: 0.7,
   },
 
   inputLabel: {
@@ -177,7 +268,9 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    ...textStyles.body,
+    fontSize: textStyles.body.fontSize,
+    fontFamily: textStyles.body.fontFamily,
+    lineHeight: textStyles.body.lineHeight,
     color: colors.textPrimary,
     paddingVertical: spacing.md,
   },
@@ -249,5 +342,10 @@ const styles = StyleSheet.create({
   link: {
     textDecorationLine: "underline",
     color: colors.accentTeal,
+  },
+  signupText: {
+    ...textStyles.body,
+    color: colors.textPrimary,
+    opacity: 0.8,
   },
 });

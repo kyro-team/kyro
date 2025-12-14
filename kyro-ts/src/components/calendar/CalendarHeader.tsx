@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { colors, spacing, textStyles } from '../../theme';
+import React from "react";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { colors, spacing, textStyles } from "../../theme";
 
 interface DayItem {
   date: number;
@@ -37,18 +37,12 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({
             ]}
           >
             <Text
-              style={[
-                styles.dayDate,
-                day.isSelected && styles.dayDateSelected,
-              ]}
+              style={[styles.dayDate, day.isSelected && styles.dayDateSelected]}
             >
               {day.date}
             </Text>
             <Text
-              style={[
-                styles.dayName,
-                day.isSelected && styles.dayNameSelected,
-              ]}
+              style={[styles.dayName, day.isSelected && styles.dayNameSelected]}
             >
               {day.dayName}
             </Text>
@@ -66,40 +60,40 @@ const styles = StyleSheet.create({
   },
   monthYear: {
     fontSize: 18,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
     marginBottom: spacing.md,
   },
   daysRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    justifyContent: "space-between",
     marginBottom: spacing.lg,
   },
   dayContainer: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 8,
     paddingHorizontal: 6,
     minWidth: 42,
     borderRadius: 20,
   },
   dayContainerSelected: {
-    backgroundColor: '#308B85',
+    backgroundColor: "#308B85",
   },
   dayDate: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textPrimary,
     marginBottom: 2,
   },
   dayDateSelected: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
   dayName: {
     fontSize: 11,
-    fontWeight: '500',
+    fontWeight: "500",
     color: colors.textSecondary,
   },
   dayNameSelected: {
-    color: '#FFFFFF',
+    color: "#FFFFFF",
   },
 });
