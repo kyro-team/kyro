@@ -1,139 +1,140 @@
 // screens/chat/ChatReflectionScreen.tsx
-import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  ImageBackground,
-  TouchableOpacity,
-} from "react-native";
+import React, { useState } from "react";
+import { View, Text, TextInput, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { Ionicons } from "@expo/vector-icons";
+import { AnimatedPressable } from "../../components/animated/AnimatedPressable";
+import { FadeInView } from "../../components/animated/FadeInView";
 import { BackButton } from "../../components/chat/BackButton";
 import { ChatBubble } from "../../components/chat/ChatBubble";
+import { GradientBackground } from "../../components/chat/GradientBackground";
+import { PrimaryButton } from "../../components/chat/PrimaryButton";
+import { colors, spacing, FONT_FAMILIES, UI } from "../../theme";
 
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
+interface ChatReflectionScreenProps {
+  navigation: any;
+  route: any;
+}
 
-const ChatReflectionScreen = ({ navigation, route }) => {
-  const reflections = route.params?.reflections ?? [];
-  const reflectionItems = route.params?.reflectionItems ?? null;
-  const transcript = route.params?.transcript ?? "";
+const ChatReflectionScreen: React.FC<ChatReflectionScreenProps> = ({ navigation, route }) => {
+  const original: string[] = route.params?.reflections ?? [];
+  const [summaries, setSummaries] = useState(original);
+  const [editing, setEditing] = useState<number | null>(null);
+  const [draft, setDraft] = useState("");
 
-  const handleYes = () => {
-    navigation.navigate("ChatAnythingElse");
+  const startEditing = (index: number) => {
+    setDraft(summaries[index]);
+    setEditing(index);
   };
 
-  const handleNo = () => {
+  /** Applies the open edit (an empty one is ignored) and returns the latest list. */
+  const commitEdit = () => {
+    if (editing === null) return summaries;
+    const text = draft.trim();
+    const next = text ? summaries.map((s, i) => (i === editing ? text : s)) : summaries;
+    setSummaries(next);
+    setEditing(null);
+    return next;
+  };
 
+  const handleDone = () => {
+    const reflections = commitEdit();
+    const edited = reflections.some((r, i) => r !== original[i]);
     navigation.navigate("ChatSave", {
       reflections,
-      reflectionItems,
-      transcript,
+      // Items were built from the original wording, so rebuild them after an edit
+      reflectionItems: edited ? null : route.params?.reflectionItems ?? null,
+      transcript: route.params?.transcript ?? "",
+      userMessages: route.params?.userMessages ?? [],
     });
   };
 
   return (
-    <ImageBackground
-      source={require("../../../assets/reflection_background.png")}
-      style={{ flex: 1 }}
-    >
+    <GradientBackground faint>
       <BackButton onPress={() => navigation.navigate("ChatText")} />
+      <SafeAreaView style={styles.container} edges={["top"]}>
+        <Text style={styles.title}>You said...</Text>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {summaries.map((summary, i) => {
+            const isEditing = editing === i;
+            return (
+              <FadeInView key={i} delay={i * 120}>
+                <ChatBubble style={styles.summary}>
+                  {isEditing ? (
+                    <TextInput
+                      style={[styles.summaryText, styles.input]}
+                      value={draft}
+                      onChangeText={setDraft}
+                      multiline
+                      autoFocus
+                      accessibilityLabel="Edit summary"
+                    />
+                  ) : (
+                    <Text style={styles.summaryText}>{summary}</Text>
+                  )}
+                  <AnimatedPressable
+                    onPress={() => (isEditing ? commitEdit() : startEditing(i))}
+                    hitSlop={12}
+                    accessibilityRole="button"
+                    accessibilityLabel={isEditing ? "Save edit" : "Edit this summary"}
+                    style={styles.edit}
+                  >
+                    <Ionicons name={isEditing ? "checkmark" : "pencil"} size={20} color={colors.textPrimary} />
+                  </AnimatedPressable>
+                </ChatBubble>
+              </FadeInView>
+            );
+          })}
 
-      <SafeAreaView style={styles.container}>
-        <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.title}>You said...</Text>
-
-          <View style={styles.reflectionsContainer}>
-            {reflections.map((r, i) => (
-              <ChatBubble key={i} style={styles.reflectionBubble}>
-                <Text style={styles.reflectionText}>{r}</Text>
-              </ChatBubble>
-            ))}
-
-            <ChatBubble style={styles.questionBubble}>
-              <Text style={styles.questionText}>
-                Anything else you want to talk about?
-              </Text>
-
-              <View style={styles.segmentedButton}>
-                <TouchableOpacity style={styles.leftBtn} onPress={handleYes}>
-                  <Text style={styles.leftText}>Yes!</Text>
-                </TouchableOpacity>
-
-                <View style={styles.divider} />
-
-                <TouchableOpacity style={styles.rightBtn} onPress={handleNo}>
-                  <Text style={styles.rightText}>No, that's all.</Text>
-                </TouchableOpacity>
+          <FadeInView delay={summaries.length * 120}>
+            <ChatBubble>
+              <Text style={styles.question}>Anything else you want to talk about?</Text>
+              <View style={styles.actions}>
+                <PrimaryButton
+                  label="Yes"
+                  variant="secondary"
+                  style={[styles.action, styles.nested]}
+                  onPress={() => navigation.navigate("ChatAnythingElse")}
+                />
+                <PrimaryButton label="No, that's all" style={styles.action} onPress={handleDone} />
               </View>
             </ChatBubble>
-          </View>
+          </FadeInView>
         </ScrollView>
       </SafeAreaView>
-    </ImageBackground>
+    </GradientBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: 160 },
-  title: {
-    fontSize: 42,
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    marginBottom: spacing.lg,
-    color: colors.textPrimary,
-  },
-  reflectionsContainer: { gap: spacing.md },
-  reflectionBubble: {
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xl,
-  },
-  reflectionText: {
-    fontSize: 17,
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textPrimary,
-  },
-  questionBubble: {
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    gap: spacing.lg,
-  },
-  questionText: {
-    fontSize: 18,
+  title: { ...UI.screenTitle, marginTop: 56, marginBottom: spacing.md, paddingHorizontal: spacing.lg },
+  content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.md },
+  summary: { flexDirection: "row", alignItems: "center", gap: spacing.md },
+  summaryText: {
+    flex: 1,
+    fontSize: 16,
+    lineHeight: 23,
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
   },
-  segmentedButton: {
-    flexDirection: "row",
-    height: 56,
-    borderRadius: 38,
-    borderWidth: 2,
-    borderColor: "#F5F0E6",
-    overflow: "hidden",
+  input: { backgroundColor: colors.paperMid, borderRadius: 12, padding: 10, paddingTop: 8 },
+  edit: { width: 28, height: 28, alignItems: "center", justifyContent: "center" },
+  question: {
+    fontSize: 16,
+    lineHeight: 23,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
   },
-  leftBtn: {
-    flex: 1,
-    backgroundColor: "#B8AC95",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  rightBtn: {
-    flex: 1.1,
-    backgroundColor: "#157B7B",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  leftText: {
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: "#3B2418",
-    fontSize: 14,
-  },
-  rightText: {
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: "#FFF",
-    fontSize: 14,
-  },
-  divider: { width: 1, backgroundColor: "#F5F0E6", opacity: 0.5 },
+  actions: { flexDirection: "row", gap: spacing.sm },
+  action: { flex: 1, paddingHorizontal: spacing.sm },
+  nested: { backgroundColor: colors.paperMid },
 });
 
 export default ChatReflectionScreen;

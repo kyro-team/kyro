@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChatBubble } from '../../components/chat/ChatBubble';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import { colors, spacing, FONT_FAMILIES, UI } from '../../theme';
 
 interface ChatOverviewScreenProps {
   navigation: any;
@@ -15,7 +16,7 @@ const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) =
     'You went to Big Game!',
     'You cancelled plans a bit more frequently.',
     "You rescheduled brunch with Grace to sleep in.",
-    "You didn't have any rest times on Tuesday and Thursdays.",
+    "You didn't have any rest times on Tuesdays and Thursdays.",
     'You went to karaoke with Jamie.',
   ];
 
@@ -24,11 +25,7 @@ const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) =
   };
 
   return (
-    <ImageBackground
-      source={require('../../../assets/reflection_background.png')}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <PaperBackground variant="reflect">
       <SafeAreaView style={styles.container} edges={['top']}>
         <ScrollView
           style={styles.scrollView}
@@ -44,20 +41,19 @@ const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) =
                 <Text style={styles.activityText}>{activity}</Text>
               </View>
             ))}
+            <Text style={styles.subtitle}>Ready to talk about your day?</Text>
           </ChatBubble>
 
-          <Text style={styles.subtitle}>
-            Are you ready to talk about{'\n'}your day?
-          </Text>
 
           <PrimaryButton
             label="Let's Talk"
+            variant="secondary"
             onPress={handleLetsTalk}
             style={styles.button}
           />
         </ScrollView>
       </SafeAreaView>
-    </ImageBackground>
+    </PaperBackground>
   );
 };
 
@@ -73,25 +69,21 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: 140,
-    gap: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
+    gap: spacing.md,
   },
   title: {
-    fontSize: 42,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    lineHeight: 50,
-    marginBottom: spacing.md,
+    ...UI.screenTitle,
+    marginBottom: spacing.xs,
   },
   bubble: {
     paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
   },
   bulletItem: {
     flexDirection: 'row',
-    marginBottom: spacing.md,
+    marginVertical: 6,
     alignItems: 'flex-start',
   },
   bullet: {
@@ -111,17 +103,14 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   subtitle: {
-    fontSize: 20,
-    fontWeight: '400',
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    fontStyle: 'italic',
-    color: '#FFFFFF',
-    textAlign: 'center',
-    lineHeight: 28,
+    fontSize: 18,
+    lineHeight: 24,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.textPrimary,
+    marginTop: spacing.md,
   },
   button: {
-    alignSelf: 'center',
-    minWidth: 200,
+    marginTop: spacing.sm,
   },
 });
 

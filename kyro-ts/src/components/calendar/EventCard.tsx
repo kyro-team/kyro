@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing } from '../../theme';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 export interface Event {
   id: string;
@@ -41,12 +41,14 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
     marginBottom: 4,
   },
   time: {
     fontSize: 13,
     fontWeight: '400',
+    fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textSecondary,
   },
   divider: {

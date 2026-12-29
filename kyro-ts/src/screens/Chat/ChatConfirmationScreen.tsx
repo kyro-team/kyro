@@ -1,20 +1,21 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { FadeInView } from '../../components/animated/FadeInView';
-import { ParallaxBackground } from '../../components/animated/ParallaxBackground';
 import { haptics } from '../../utils/haptics';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import { colors, spacing, FONT_FAMILIES, UI } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import type { StackNavigationProp } from '@react-navigation/stack';
 import { ChatStackParamList } from '../../navigation/ChatNavigator';
 import { clearSession } from '../../utils/storage';
 
 type ChatConfirmationScreenRouteProp = RouteProp<ChatStackParamList, 'ChatConfirmation'>;
 
 const ChatConfirmationScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<ChatStackParamList>>();
   const route = useRoute<ChatConfirmationScreenRouteProp>();
   const action = route.params?.action || 'deleted';
   const reflections = route.params?.reflections || [];
@@ -32,10 +33,7 @@ const ChatConfirmationScreen: React.FC = () => {
   }, [action]);
 
   const handleView = () => {
-    navigation.navigate('ViewReflection' as never, {
-      reflections,
-      transcript,
-    } as never);
+    navigation.navigate('ViewReflection', { reflections, userMessages });
   };
 
   const handleHome = () => {
@@ -57,16 +55,12 @@ const ChatConfirmationScreen: React.FC = () => {
   };
 
   const getIconColor = () => {
-    return action === 'saved' ? '#157B7B' : '#C17B5E';
+    return action === 'saved' ? colors.primaryTeal : colors.accentCoral;
   };
 
   return (
-    <ParallaxBackground
-      source={require('../../../assets/chat_loading_background.png')}
-      style={styles.background}
-      resizeMode="cover"
-    >
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <PaperBackground variant="reflect">
+      <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.content}>
           <FadeInView delay={0} style={styles.iconContainer}>
             <Ionicons
@@ -81,28 +75,26 @@ const ChatConfirmationScreen: React.FC = () => {
             <Text style={styles.subMessage}>{getSubMessage()}</Text>
           </FadeInView>
 
+        </View>
           <FadeInView delay={150} style={styles.buttonsContainer}>
             {action === 'saved' && (
               <PrimaryButton
                 label="View reflection"
                 onPress={handleView}
-                variant="primary"
+                variant="secondary"
                 style={styles.primaryButton}
               />
             )}
 
-            <TouchableOpacity
+            <PrimaryButton
+              label="Back to home"
               onPress={handleHome}
-              style={styles.homeButton}
-            >
-              <Text style={styles.homeButtonText}>
-                {action === 'saved' ? 'Back to home' : 'Go to home'}
-              </Text>
-            </TouchableOpacity>
+              variant={action === 'saved' ? 'text' : 'secondary'}
+              style={styles.primaryButton}
+            />
           </FadeInView>
-        </View>
       </SafeAreaView>
-    </ParallaxBackground>
+    </PaperBackground>
   );
 };
 
@@ -112,21 +104,19 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xl,
   },
   content: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
   },
   iconContainer: {
     marginBottom: spacing.lg,
   },
   message: {
-    fontSize: 38,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.screenTitle,
     textAlign: 'center',
     marginBottom: spacing.sm,
   },
@@ -136,27 +126,13 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textSecondary,
     textAlign: 'center',
-    marginBottom: spacing.xxxl,
-    maxWidth: '80%',
   },
   buttonsContainer: {
     width: '100%',
-    gap: spacing.md,
-    alignItems: 'center',
+    gap: spacing.sm,
   },
   primaryButton: {
-    minWidth: 220,
-  },
-  homeButton: {
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-  },
-  homeButtonText: {
-    fontSize: 16,
-    fontWeight: '500',
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: colors.textSecondary,
-    textAlign: 'center',
+    alignSelf: 'stretch',
   },
 });
 

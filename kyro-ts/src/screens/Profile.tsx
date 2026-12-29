@@ -2,15 +2,15 @@ import React, { useContext, useEffect, useState } from "react";
 import {
   StyleSheet,
   ScrollView,
-  ImageBackground,
   View,
   Text,
-  Button,
   Alert,
 } from "react-native";
 import { ScreenContainer } from "../components/layout/ScreenContainer";
+import { PrimaryButton } from "../components/chat/PrimaryButton";
+import { Grain, PaperBackground } from "../components/layout/PaperBackground";
 import { supabase } from "../lib/supabase";
-import { colors, FONT_FAMILIES, spacing, textStyles } from "../theme";
+import { colors, FONT_FAMILIES, spacing, textStyles, UI } from "../theme";
 import { AuthContext } from "../../context/AuthContext";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
@@ -97,14 +97,10 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
   }, [user]);
 
   const handleLogout = () => {
-    Alert.alert("Logout", "Are you sure you want to logout?", [
+    Alert.alert("Log out", "Are you sure you want to log out?", [
       { text: "Cancel", style: "cancel" },
-      { text: "Logout", style: "destructive", onPress: signOut },
+      { text: "Log out", style: "destructive", onPress: signOut },
     ]);
-    navigation.reset({
-      index: 0,
-      routes: [{ name: "Login" }],
-    });
   };
 
   if (loading) {
@@ -121,16 +117,12 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
       useSafeArea={false}
       padding={false}
     >
-      <ImageBackground
-        source={require("../../assets/paper-texture.jpg")}
-        style={styles.backgroundImage}
-        resizeMode="cover"
-      >
+      <PaperBackground>
         <ScrollView contentContainerStyle={styles.scrollView}>
-          <View style={{ paddingHorizontal: 18 }}>
-            {firstName && <Text style={styles.title}>Hello {firstName},</Text>}
+          <View style={{ paddingHorizontal: spacing.lg }}>
+            <Text style={styles.title}>{firstName ? `Hello ${firstName},` : "Your profile"}</Text>
             {user?.email && (
-              <Text style={styles.body}>Email: {user.email}</Text>
+              <Text style={styles.body}>{user.email}</Text>
             )}
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>Recent Reflections</Text>
@@ -141,21 +133,24 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
 
               {recentSummaries.map((item) => (
                 <View key={item.reflectionId} style={styles.reflectionCard}>
+                  <Grain radius={24} />
                   <Text style={styles.reflectionTitle}>{item.title}</Text>
                   <Text style={styles.reflectionDate}>
-                    {new Date(item.createdAt).toLocaleDateString()}
+                    {new Date(item.createdAt).toLocaleDateString("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}
                   </Text>
                 </View>
               ))}
             </View>
             <View style={styles.buttonContainer}>
-              <Text style={styles.logoutButton} onPress={handleLogout}>
-                Logout
-              </Text>
+              <PrimaryButton label="Log out" variant="secondary" onPress={handleLogout} />
             </View>
           </View>
         </ScrollView>
-      </ImageBackground>
+      </PaperBackground>
     </ScreenContainer>
   );
 };
@@ -168,34 +163,26 @@ const styles = StyleSheet.create({
   },
   scrollView: {
     flexGrow: 1,
-    paddingTop: 80,
+    paddingTop: 75, // lines the title up with the Plan pages
+    paddingBottom: spacing.xl,
   },
   title: {
-    fontSize: 40,
-    fontFamily: "DMSans_900Black",
-    color: "#3D2817",
+    ...UI.screenTitle,
     textAlign: "left",
-    marginTop: spacing.lg,
-    marginHorizontal: 10,
   },
   body: {
     ...textStyles.body,
     marginBottom: spacing.lg,
-    paddingLeft: 10,
   },
   buttonContainer: {
     marginTop: 40,
-    paddingHorizontal: 10,
   },
   section: {
     marginTop: spacing.xl,
-    paddingHorizontal: 10,
   },
 
   sectionTitle: {
-    fontSize: 22,
-    fontFamily: "DMSans_700Bold",
-    color: "#3D2817",
+    ...UI.sectionTitle,
     marginBottom: spacing.sm,
   },
 
@@ -214,33 +201,16 @@ const styles = StyleSheet.create({
     color: "#7A6A5A",
     paddingLeft: 14,
   },
-  logoutButton: {
-    textAlign: "center",
-    backgroundColor: "#D32F2F",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    fontSize: 16,
-    paddingVertical: spacing.md,
-    borderRadius: 100,
-    position: "relative",
-    opacity: 0.8,
-  },
   reflectionCard: {
-    backgroundColor: colors.paperLight,
-    borderRadius: 16,
+    ...UI.card,
     padding: spacing.md,
     marginBottom: spacing.sm,
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
-    opacity: 0.75,
   },
 
   reflectionTitle: {
     fontSize: 16,
     fontFamily: FONT_FAMILIES.dmSansBold,
-    color: "#250F02",
+    color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
 

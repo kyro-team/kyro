@@ -3,8 +3,8 @@ import "react-native-url-polyfill/auto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.SUPABASE_URL!;
-const supabaseKey = process.env.SUPABASE_KEY!;
+const supabaseUrl = "https://hcbscmnrijdnhmxkagsg.supabase.co";
+const supabaseKey = "sb_publishable_4ab-W2a795JBtTpdKq3WAw_wrzw9grO";
 
 export const supabase = createClient(supabaseUrl, supabaseKey, {
   auth: {

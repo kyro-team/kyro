@@ -1,15 +1,17 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BackButton } from '../../components/chat/BackButton';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import { colors, spacing, FONT_FAMILIES, UI } from '../../theme';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
+import type { StackNavigationProp } from '@react-navigation/stack';
 import { ChatStackParamList } from '../../navigation/ChatNavigator';
 
 type InputSwitchingScreenRouteProp = RouteProp<ChatStackParamList, 'InputSwitching'>;
 
 const InputSwitchingScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation = useNavigation<StackNavigationProp<ChatStackParamList>>();
   const route = useRoute<InputSwitchingScreenRouteProp>();
   const mode = route.params?.mode || 'chat';
 
@@ -26,7 +28,7 @@ const InputSwitchingScreen: React.FC = () => {
     // Auto-transition after 1.2 seconds
     const timeout = setTimeout(() => {
       const nextScreen = mode === 'chat' ? 'ChatText' : 'ChatMicReady';
-      navigation.replace(nextScreen as never);
+      navigation.replace(nextScreen);
     }, 1200);
 
     return () => clearTimeout(timeout);
@@ -41,11 +43,7 @@ const InputSwitchingScreen: React.FC = () => {
   };
 
   return (
-    <ImageBackground
-      source={require('../../../assets/chat_loading_background.png')}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <PaperBackground variant="reflect">
       <BackButton onPress={handleBack} />
       <SafeAreaView style={styles.container} edges={['top']}>
         <Animated.View
@@ -62,7 +60,7 @@ const InputSwitchingScreen: React.FC = () => {
           </Text>
         </Animated.View>
       </SafeAreaView>
-    </ImageBackground>
+    </PaperBackground>
   );
 };
 
@@ -80,19 +78,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
   },
   heading: {
-    fontSize: 48,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.screenTitle,
     marginBottom: spacing.md,
-    lineHeight: 56,
     textAlign: 'center',
   },
   subtext: {
     fontSize: 18,
     fontWeight: '400',
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    fontStyle: 'italic',
+    fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
     lineHeight: 28,
     textAlign: 'center',

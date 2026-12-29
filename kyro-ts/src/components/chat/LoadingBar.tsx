@@ -28,7 +28,7 @@ export const LoadingBar: React.FC<LoadingBarProps> = ({
         inputRange: [0, 1],
         outputRange: ['0%', '100%'],
       })
-    : `${progress * 100}%`;
+    : (`${progress * 100}%` as const);
 
   return (
     <View style={styles.container}>
@@ -48,13 +48,13 @@ const styles = StyleSheet.create({
   container: {
     width: '80%',
     height: 8,
-    backgroundColor: 'rgba(61, 40, 23, 0.2)',
+    backgroundColor: 'rgba(246, 241, 220, 0.3)',
     borderRadius: 4,
     overflow: 'hidden',
   },
   bar: {
     height: '100%',
-    backgroundColor: colors.textPrimary,
+    backgroundColor: colors.textOnDark,
     borderRadius: 4,
   },
 });

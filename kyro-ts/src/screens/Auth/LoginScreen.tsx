@@ -4,13 +4,13 @@ import {
   Text,
   TouchableOpacity,
   StyleSheet,
-  Image,
-  ImageBackground,
   TextInput,
 } from "react-native";
 import { ScreenContainer } from "../../components/layout/ScreenContainer";
-import { colors, spacing, textStyles } from "../../theme";
-import { LinearGradient } from "expo-linear-gradient";
+import { PrimaryButton } from "../../components/chat/PrimaryButton";
+import { Grain, PaperBackground } from "../../components/layout/PaperBackground";
+import { colors, spacing, textStyles, FONT_FAMILIES, UI } from "../../theme";
+import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "../../lib/supabase";
 import { AuthContext } from "../../../context/AuthContext";
 import type { User } from "@supabase/supabase-js";
@@ -76,7 +76,6 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
 
     if (data?.session?.user) {
       setUser(data.session.user); // <-- this updates the context
-      console.log("Login success:", data.session.user);
       navigation.navigate("MainTabs");
     }
   };
@@ -87,20 +86,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
       padding={false}
       useSafeArea={false}
     >
-      <ImageBackground
-        source={require("../../../assets/paper-texture.jpg")}
-        style={styles.backgroundImage}
-        resizeMode="cover"
-      >
-        {/* Gradient overlay */}
-        <LinearGradient
-          colors={[
-            "rgba(255, 251, 238, 0)",
-            "rgba(12, 128, 152, 0.18)",
-            "rgba(0, 255, 115, 0.28)",
-          ]}
-          style={StyleSheet.absoluteFill}
-        />
+      <PaperBackground variant="reflect">
 
         <View style={styles.content}>
           {/* HEADER */}
@@ -112,8 +98,9 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
           {/* AUTH CARD */}
 
           <View style={styles.authCard}>
+            <Grain radius={24} />
             {error && (
-              <Text style={{ color: "red", marginBottom: spacing.sm }}>
+              <Text style={{ color: colors.error, fontFamily: FONT_FAMILIES.dmSansBold, marginBottom: spacing.sm }}>
                 {error}
               </Text>
             )}
@@ -122,7 +109,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
             <View style={styles.inputWrapper}>
               <TextInput
                 placeholder="you@example.com"
-                placeholderTextColor="rgba(0,0,0,0.4)"
+                placeholderTextColor="#5F5442"
                 keyboardType="email-address"
                 autoCapitalize="none"
                 style={styles.input}
@@ -136,7 +123,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
             <View style={styles.inputWrapper}>
               <TextInput
                 placeholder="••••••••"
-                placeholderTextColor="rgba(0,0,0,0.4)"
+                placeholderTextColor="#5F5442"
                 secureTextEntry
                 style={styles.input}
                 value={password}
@@ -145,15 +132,12 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
             </View>
 
             {/* SIGN IN BUTTON */}
-            <TouchableOpacity
-              style={styles.loginButton}
+            <PrimaryButton
+              label={loading ? "Signing in..." : "Sign in"}
               onPress={handleEmailSignIn}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.loginButtonText}>
-                {loading ? "Signing in..." : "Sign In"}
-              </Text>
-            </TouchableOpacity>
+              disabled={loading}
+              style={styles.loginButton}
+            />
 
             {/* DIVIDER */}
             <View style={styles.dividerRow}>
@@ -168,10 +152,10 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
               onPress={handleGoogleSignIn}
               activeOpacity={0.85}
             >
-              <Image
-                source={{
-                  uri: "https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg",
-                }}
+              <Ionicons
+                name="logo-google"
+                size={20}
+                color={colors.textPrimary}
                 style={styles.googleLogo}
               />
               <Text style={styles.authButtonPrimaryText}>
@@ -199,7 +183,7 @@ export default function LoginScreen({ navigation }: LoginScreenProps) {
             <Text style={styles.link}>Privacy Policy</Text>.
           </Text>
         </View>
-      </ImageBackground>
+      </PaperBackground>
     </ScreenContainer>
   );
 }
@@ -215,40 +199,31 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
   },
 
   header: {
-    alignItems: "center",
-    marginBottom: spacing.xxl,
+    alignSelf: "stretch",
+    marginBottom: spacing.lg,
   },
 
   title: {
-    ...textStyles.heading1,
-    color: colors.textPrimary,
+    ...UI.screenTitle,
     marginBottom: spacing.sm,
   },
 
   subtitle: {
-    ...textStyles.heading3,
-    color: colors.accentTeal,
-    opacity: 0.9,
-    textAlign: "center",
+    fontSize: 17,
+    lineHeight: 24,
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textPrimary,
   },
 
   authCard: {
+    ...UI.card,
     width: "100%",
-    backgroundColor: colors.paperLight,
-    padding: spacing.xxl,
-    borderRadius: spacing.lg,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    shadowColor: "#000",
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 3,
-    marginBottom: spacing.xxl,
-    opacity: 0.7,
+    padding: spacing.lg,
+    marginBottom: spacing.lg,
   },
 
   inputLabel: {
@@ -259,10 +234,8 @@ const styles = StyleSheet.create({
   },
 
   inputWrapper: {
-    backgroundColor: colors.paperLight,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
-    borderRadius: spacing.md,
+    backgroundColor: "#EFEBD6",
+    borderRadius: 14,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.sm,
   },
@@ -275,19 +248,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
 
-  loginButton: {
-    backgroundColor: colors.accentTeal,
-    paddingVertical: spacing.md,
-    borderRadius: spacing.md,
-    marginTop: spacing.md,
-    alignItems: "center",
-  },
-
-  loginButtonText: {
-    ...textStyles.body,
-    color: colors.paperLight,
-    fontWeight: "600",
-  },
+  loginButton: { marginTop: spacing.md },
 
   dividerRow: {
     flexDirection: "row",
@@ -304,18 +265,15 @@ const styles = StyleSheet.create({
   dividerText: {
     ...textStyles.body,
     color: colors.textPrimary,
-    opacity: 0.6,
     marginHorizontal: spacing.md,
   },
 
   authButtonPrimary: {
+    ...UI.buttonSecondary,
+    backgroundColor: colors.paperMid,
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: colors.paperLight,
     paddingVertical: spacing.md,
-    borderRadius: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.borderLight,
     justifyContent: "center",
   },
 
@@ -333,19 +291,17 @@ const styles = StyleSheet.create({
 
   footerText: {
     ...textStyles.body,
-    color: colors.textPrimary,
-    opacity: 0.7,
+    color: colors.textOnDark,
     textAlign: "center",
     paddingHorizontal: spacing.lg,
   },
 
   link: {
     textDecorationLine: "underline",
-    color: colors.accentTeal,
+    fontFamily: FONT_FAMILIES.dmSansBold,
   },
   signupText: {
     ...textStyles.body,
     color: colors.textPrimary,
-    opacity: 0.8,
   },
 });

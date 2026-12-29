@@ -7,15 +7,16 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
-  ImageBackground,
   ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { MessageBubble } from '../../components/chat/MessageBubble';
+import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { ChatInputBar } from '../../components/chat/ChatInputBar';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
-import { sendMessage, generateReflections } from '../../services/gemini';
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import { colors, spacing, FONT_FAMILIES, UI } from '../../theme';
+import { sendMessage } from '../../services/gemini';
 import {
   saveSession,
   loadSession,
@@ -23,14 +24,12 @@ import {
   type ChatSession,
 } from '../../utils/storage';
 
-type ChatMode = 'intro' | 'typing' | 'sent' | 'followup' | 'loading';
 
 interface ChatTextScreenProps {
   navigation: any;
 }
 
 const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
-  const [mode, setMode] = useState<ChatMode>('intro');
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -47,22 +46,10 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
     loadSavedSession();
   }, []);
 
-  // Auto-scroll to bottom when new messages arrive
-  useEffect(() => {
-    scrollViewRef.current?.scrollToEnd({ animated: true });
-  }, [messages]);
-
   const loadSavedSession = async () => {
     const session = await loadSession();
     if (session && session.mode === 'text' && session.messages.length > 0) {
       setMessages(session.messages);
-      // Determine mode based on last message
-      const lastMessage = session.messages[session.messages.length - 1];
-      if (!lastMessage.isUser) {
-        setMode('followup');
-      } else {
-        setMode('typing');
-      }
     }
   };
 
@@ -90,7 +77,6 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
     const updatedMessages = [...messages, newMessage];
     setMessages(updatedMessages);
     setInput('');
-    setMode('loading');
     setIsLoadingAI(true);
 
     // Save session with user message
@@ -108,7 +94,6 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
 
       const finalMessages = [...updatedMessages, aiMessage];
       setMessages(finalMessages);
-      setMode('followup');
 
       // Save session with AI response
       await saveCurrentSession(finalMessages);
@@ -124,7 +109,6 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
 
       const finalMessages = [...updatedMessages, fallbackMessage];
       setMessages(finalMessages);
-      setMode('followup');
 
       await saveCurrentSession(finalMessages);
     } finally {
@@ -132,38 +116,13 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
     }
   };
 
-  const handleDoneReflecting = async () => {
-    try {
-      // Extract only user messages for reflection generation
-      const userMessages = messages
-        .filter(msg => msg.isUser)
-        .map(msg => msg.text);
+  const handleDoneReflecting = () => {
+    const userMessages = messages
+      .filter((msg) => msg.isUser)
+      .map((msg) => msg.text);
 
-      if (userMessages.length === 0) {
-        // If no user messages, just navigate with default
-        navigation.navigate('ChatReflection', { reflections: [] });
-        return;
-      }
-
-      // Generate reflections using Gemini
-      setIsLoadingAI(true);
-      const reflections = await generateReflections(userMessages);
-
-      // Navigate to ChatThinking first (for the processing animation)
-      navigation.navigate('ChatThinking', {
-        reflections,
-        userMessages,
-      });
-    } catch (error) {
-      console.error('Error generating reflections:', error);
-      // Navigate with empty reflections on error
-      navigation.navigate('ChatThinking', {
-        reflections: [],
-        userMessages: messages.filter(msg => msg.isUser).map(msg => msg.text),
-      });
-    } finally {
-      setIsLoadingAI(false);
-    }
+    // ChatThinking generates the reflections and shows progress meanwhile
+    navigation.navigate('ChatThinking', { userMessages });
   };
 
   const handleBack = () => {
@@ -175,11 +134,7 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <ImageBackground
-      source={require('../../../assets/chat_loading_background.png')}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <PaperBackground variant="reflect">
       <SafeAreaView style={styles.container} edges={['top']}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -188,11 +143,11 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
         >
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={handleBack} style={styles.backButton}>
               <Ionicons name="arrow-back" size={28} color={colors.textPrimary} />
             </TouchableOpacity>
             <Text style={styles.title}>Let's chat...</Text>
-            <TouchableOpacity onPress={handleMicPress} style={styles.micButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Speak instead" onPress={handleMicPress} style={styles.micButton}>
               <View style={styles.micIconContainer}>
                 <Ionicons name="mic" size={24} color={colors.textPrimary} />
               </View>
@@ -202,6 +157,9 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
           {/* Messages */}
           <ScrollView
             ref={scrollViewRef}
+            // The finish button and keyboard shrink the list, so keep the newest message in view
+            onLayout={() => scrollViewRef.current?.scrollToEnd({ animated: false })}
+            onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
             style={styles.messagesContainer}
             contentContainerStyle={styles.messagesContent}
             showsVerticalScrollIndicator={false}
@@ -225,16 +183,15 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
             )}
           </ScrollView>
 
-          {/* "I'm done reflecting!" button (shown in followup mode) */}
-          {mode === 'followup' && (
+          {/* Available once anything has been shared, typed or spoken */}
+          {messages.some((m) => m.isUser) && !isLoadingAI && (
             <View style={styles.doneButtonContainer}>
-              <TouchableOpacity 
-                style={styles.doneButton} 
+              <PrimaryButton
+                label="I'm done reflecting"
+                variant="secondary"
                 onPress={handleDoneReflecting}
                 disabled={isLoadingAI}
-              >
-                <Text style={styles.doneButtonText}>I'm done reflecting!</Text>
-              </TouchableOpacity>
+              />
             </View>
           )}
 
@@ -247,7 +204,7 @@ const ChatTextScreen: React.FC<ChatTextScreenProps> = ({ navigation }) => {
           />
         </KeyboardAvoidingView>
       </SafeAreaView>
-    </ImageBackground>
+    </PaperBackground>
   );
 };
 
@@ -272,10 +229,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.screenTitle,
     flex: 1,
     marginLeft: spacing.md,
   },
@@ -287,8 +241,6 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: 24,
     backgroundColor: colors.paperLight,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -310,8 +262,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: 20,
-    borderWidth: 2,
-    borderColor: colors.textPrimary,
     alignSelf: 'flex-start',
     gap: spacing.sm,
   },
@@ -323,21 +273,6 @@ const styles = StyleSheet.create({
   doneButtonContainer: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-  },
-  doneButton: {
-    backgroundColor: colors.paperLight,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: 28,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  doneButtonText: {
-    fontSize: 18,
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
   },
 });
 

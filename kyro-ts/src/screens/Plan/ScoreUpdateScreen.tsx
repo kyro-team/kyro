@@ -1,8 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ImageBackground } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { KyroScoreBadge } from '../../components/plan/KyroScoreBadge';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { PrimaryButton } from '../../components/chat/PrimaryButton';
+import { PaperBackground } from '../../components/layout/PaperBackground';
+import { colors, spacing, FONT_FAMILIES, UI } from '../../theme';
 
 interface ScoreUpdateScreenProps {
   navigation: any;
@@ -10,24 +12,22 @@ interface ScoreUpdateScreenProps {
 }
 
 const ScoreUpdateScreen: React.FC<ScoreUpdateScreenProps> = ({ navigation, route }) => {
-  const { oldScore = 73, newScore = 88, scoreDiff = 15 } = route.params || {};
+  const { oldScore = 0, newScore = 0, scoreDiff = 0 } = route.params || {};
 
   const handleBackToCalendar = () => {
     navigation.navigate('PlanToday');
   };
 
   return (
-    <ImageBackground
-      source={require('../../../assets/paper-texture.jpg')}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <PaperBackground variant="calm">
       <SafeAreaView style={styles.safeArea} edges={['top']}>
         <View style={styles.content}>
           {/* Title */}
           <View style={styles.titleContainer}>
             <Text style={styles.title}>
-              You rescheduled &{'\n'}changed your{'\n'}KYRO score!
+              {scoreDiff > 0
+                ? 'You rescheduled\n& raised your\nKYRO score!'
+                : 'Your event\nhas moved'}
             </Text>
           </View>
 
@@ -39,15 +39,16 @@ const ScoreUpdateScreen: React.FC<ScoreUpdateScreenProps> = ({ navigation, route
                 <Text style={styles.scoreDiffText}>+{scoreDiff}</Text>
               </View>
             )}
+            <Text style={styles.from}>
+              {scoreDiff === 0 ? 'Same as before' : `${scoreDiff > 0 ? 'Up' : 'Down'} from ${oldScore}`}
+            </Text>
           </View>
 
           {/* Back Button */}
-          <TouchableOpacity style={styles.backButton} onPress={handleBackToCalendar}>
-            <Text style={styles.backButtonText}>Back to Calendar</Text>
-          </TouchableOpacity>
+          <PrimaryButton label="Back to Calendar" onPress={handleBackToCalendar} />
         </View>
       </SafeAreaView>
-    </ImageBackground>
+    </PaperBackground>
   );
 };
 
@@ -68,23 +69,24 @@ const styles = StyleSheet.create({
     marginTop: spacing.xxxl * 2,
   },
   title: {
-    fontSize: 42,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    lineHeight: 50,
+    ...UI.screenTitle,
   },
   scoreContainer: {
     alignItems: 'center',
     position: 'relative',
+  },
+  from: {
+    fontSize: 16,
+    lineHeight: 22,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: colors.textOnDark,
+    marginTop: spacing.md,
   },
   scoreDiffBadge: {
     position: 'absolute',
     top: -10,
     right: '30%',
     backgroundColor: colors.accentGreen,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
     borderRadius: 20,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
@@ -98,27 +100,7 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-  },
-  backButton: {
-    backgroundColor: colors.primaryTeal,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    borderRadius: 100,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  backButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.paperLight,
+    color: colors.textOnDark,
   },
 });
 

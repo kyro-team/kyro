@@ -1,89 +1,66 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Animated,
-  ImageBackground,
-} from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { SuggestionCard, Suggestion } from "./SuggestionCard";
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
+import { Grain } from "../layout/PaperBackground";
+import { colors, spacing, FONT_FAMILIES, UI } from "../../theme";
 
-interface SuggestionDrawerProps {
-  suggestions: Suggestion[];
-  onAddSuggestion: (id: string) => void;
-  onDismissSuggestion: (id: string) => void;
+interface SuggestionDrawerProps<S extends Suggestion> {
+  suggestions: S[];
+  onAdd: (suggestion: S) => void;
+  onDismiss: (suggestion: S) => void;
+  /** Shown after a card is dismissed, so a mis-tap can be reversed */
+  onUndo?: () => void;
+  startOpen?: boolean;
 }
 
-export const SuggestionDrawer: React.FC<SuggestionDrawerProps> = ({
+export function SuggestionDrawer<S extends Suggestion>({
   suggestions,
-  onAddSuggestion,
-  onDismissSuggestion,
-}) => {
-  const [isExpanded, setIsExpanded] = useState(true);
-
-  const toggleExpanded = () => {
-    setIsExpanded(!isExpanded);
-  };
+  onAdd,
+  onDismiss,
+  onUndo,
+  startOpen = true,
+}: SuggestionDrawerProps<S>) {
+  const [open, setOpen] = useState(startOpen);
 
   return (
-    <View style={styles.container}>
-      <TouchableOpacity onPress={toggleExpanded} style={styles.header}>
+    <View style={styles.panel}>
+      <Grain radius={24} />
+      <Pressable
+        onPress={() => setOpen(!open)}
+        style={styles.header}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+      >
         <Text style={styles.title}>Kyro's Calendar Suggestions</Text>
-        {!isExpanded && <Text style={styles.dragText}>Tap to expand</Text>}
-      </TouchableOpacity>
+        <Ionicons name={open ? "chevron-up" : "chevron-down"} size={20} color={colors.textPrimary} />
+      </Pressable>
 
-      {isExpanded && (
-        <View style={styles.content}>
-          {suggestions.map((suggestion) => (
-            <SuggestionCard
-              key={suggestion.id}
-              suggestion={suggestion}
-              onAdd={() => onAddSuggestion(suggestion.id)}
-              onDismiss={() => onDismissSuggestion(suggestion.id)}
-            />
+      {open && (
+        <View style={styles.list}>
+          {suggestions.map((s) => (
+            <SuggestionCard key={s.id} suggestion={s} onAdd={() => onAdd(s)} onDismiss={() => onDismiss(s)} />
           ))}
+          {suggestions.length === 0 && <Text style={styles.note}>You're all caught up.</Text>}
+          {onUndo && (
+            <Text style={styles.undo} onPress={onUndo} accessibilityRole="button">
+              Undo
+            </Text>
+          )}
         </View>
       )}
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: {
-    overflow: "hidden",
-    backgroundColor: "transparent", // or any bg
-    maxHeight: "50%", // optional: limit max height
-    padding: spacing.md,
-    marginTop: spacing.sm,
-  },
-
-  header: {
-    marginBottom: spacing.md,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: "600",
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.textPrimary,
-    marginBottom: 4,
-  },
-  dragText: {
-    fontSize: 13,
-    fontWeight: "400",
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textSecondary,
-  },
-  content: {
-    marginTop: spacing.sm,
-  },
-  dragHandle: {
-    width: 40,
-    height: 4,
-    backgroundColor: "rgba(61, 40, 23, 0.3)",
-    borderRadius: 2,
-    alignSelf: "center",
-    marginTop: spacing.md,
+  panel: { ...UI.card, padding: spacing.md },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  title: { fontSize: 18, lineHeight: 24, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textPrimary },
+  list: { marginTop: spacing.md, gap: spacing.md },
+  note: { fontSize: 15, lineHeight: 21, fontFamily: FONT_FAMILIES.dmSansMedium, color: colors.textPrimary },
+  undo: {
+    alignSelf: "center", fontSize: 15, lineHeight: 21, paddingHorizontal: spacing.md,
+    fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textPrimary, textDecorationLine: "underline",
   },
 });

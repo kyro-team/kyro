@@ -109,8 +109,6 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.paperMid,
@@ -130,8 +128,6 @@ const styles = StyleSheet.create({
   },
   reflectButton: {
     backgroundColor: colors.paperMid,
-    borderWidth: 2,
-    borderColor: colors.textPrimary,
     borderRadius: 20,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,

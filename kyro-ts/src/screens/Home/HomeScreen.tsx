@@ -1,74 +1,21 @@
-import React, { useState } from "react";
-import {
-  StyleSheet,
-  ScrollView,
-  ImageBackground,
-  View,
-  TouchableOpacity,
-} from "react-native";
-import { ScreenContainer } from "../../components/layout/ScreenContainer";
-import { CalendarHeader } from "../../components/calendar/CalendarHeader";
-import { EventBlock } from "../../components/calendar/EventBlock";
+import React, { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import DayPanel from "../../components/calendar/DynamicPrev";
+import { PrimaryButton } from "../../components/chat/PrimaryButton";
+import { Grain, PaperBackground } from "../../components/layout/PaperBackground";
 import { SuggestionDrawer } from "../../components/suggestions/SuggestionDrawer";
-import { Event } from "../../components/calendar/EventCard";
-import { Suggestion } from "../../components/suggestions/SuggestionCard";
-import { colors, spacing, textStyles } from "../../theme";
-import { HomeScreenProps } from "../../navigation/types";
+import { useSuggestions } from "../../components/suggestions/useSuggestions";
+import { DaySuggestion, isBusy, rescheduleEvent, suggestionsFor, useTodayEvents } from "../../data/today";
 import { supabase } from "../../lib/supabase";
-import { useEffect } from "react";
-import { Text } from "react-native";
-import MaskGroup from "../../components/calendar/DynamicPrev";
+import { colors, spacing, FONT_FAMILIES, UI } from "../../theme";
 
-const HomeScreen: React.FC<HomeScreenProps> = () => {
-  const [suggestions, setSuggestions] = useState<Suggestion[]>([
-    {
-      id: "1",
-      icon: "💡",
-      text: "You've got three meetings before your coffee chat with Song — Do you want to reschedule it to 1:30?",
-    },
-    {
-      id: "2",
-      icon: "⏰",
-      text: "You've got twenty minutes between practice and dinner — Do you want to reschedule to tomorrow at 7:30?",
-    },
-  ]);
+const HomeScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const events = useTodayEvents();
+  const busy = isBusy(events);
+  const [showTalk, setShowTalk] = useState(true);
+  const { suggestions, remove, undo } = useSuggestions(suggestionsFor(events));
 
-  const days = [
-    { date: 23, dayName: "Sun", isSelected: false },
-    { date: 24, dayName: "Mon", isSelected: false },
-    { date: 25, dayName: "Tue", isSelected: true },
-    { date: 26, dayName: "Wed", isSelected: false },
-    { date: 27, dayName: "Thu", isSelected: false },
-    { date: 28, dayName: "Fri", isSelected: false },
-    { date: 29, dayName: "Sat", isSelected: false },
-  ];
-
-  const events: Event[] = [
-    {
-      id: "1",
-      title: "Product Design Review",
-      startTime: "8:45am",
-      endTime: "9:25am",
-    },
-    {
-      id: "2",
-      title: "Client Call",
-      startTime: "10:00am",
-      endTime: "11:00am",
-    },
-    {
-      id: "3",
-      title: "Hiring Interview",
-      startTime: "11:00pm",
-      endTime: "12:00pm",
-    },
-    {
-      id: "4",
-      title: "Coffee Chat w/ Song",
-      startTime: "12:30pm",
-      endTime: "1:30pm",
-    },
-  ];
   const [firstName, setFirstName] = useState<string | null>(null);
   const fetchProfile = async () => {
     const {
@@ -91,85 +38,55 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     fetchProfile();
   }, []);
 
-  const handleDayPress = (date: number) => {
-    console.log("Selected date:", date);
-    // TODO: Filter events by selected date
-  };
-
-  const handleAddSuggestion = (id: string) => {
-    console.log("Add suggestion:", id);
-    // Handle adding the suggestion
-    setSuggestions(suggestions.filter((s) => s.id !== id));
-  };
-
-  const handleDismissSuggestion = (id: string) => {
-    setSuggestions(suggestions.filter((s) => s.id !== id));
+  const handleAdd = ({ eventId, newEnd }: DaySuggestion) => {
+    if (newEnd) return rescheduleEvent(eventId, { end: newEnd });
+    navigation.navigate("Plan", { screen: "Reschedule", params: { eventId }, initial: false });
   };
 
   return (
-    <ScreenContainer
-      backgroundColor="transparent"
-      useSafeArea={false}
-      padding={false}
-    >
-      <ImageBackground
-        source={require("../../../assets/paper-texture.jpg")}
-        style={styles.backgroundImage}
-        resizeMode="cover"
-      >
-        <View style={styles.scrollView}>
-          <View style={{ paddingHorizontal: 18 }}>
-            {firstName && (
-              <Text style={styles.title}> Hello {firstName}, </Text>
-            )}
+    <PaperBackground variant={busy ? "busy" : "calm"}>
+      <SafeAreaView style={styles.fill} edges={["top"]}>
+        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <View>
+            <Text style={styles.title}>{firstName ? `Hello ${firstName},` : "Hello,"}</Text>
             <Text style={styles.body}>
-              Here's what you got coming up today!
+              Looks like a pretty{" "}
+              <Text style={{ fontFamily: FONT_FAMILIES.dmSansBold, color: busy ? colors.error : colors.primaryTeal }}>
+                {busy ? "busy" : "calm"}
+              </Text>{" "}
+              day today.
             </Text>
-
-            {/* <CalendarHeader
-              month="November"
-              year={2025}
-              days={days}
-              onDayPress={handleDayPress}
-            /> */}
           </View>
-          <MaskGroup />
-          {/* <EventBlock events={events} /> */}
 
-          <SuggestionDrawer
-            suggestions={suggestions}
-            onAddSuggestion={handleAddSuggestion}
-            onDismissSuggestion={handleDismissSuggestion}
-          />
-        </View>
-      </ImageBackground>
-    </ScreenContainer>
+          <DayPanel events={events} busy={busy} onPress={() => navigation.navigate("Plan")} />
+
+          {showTalk && (
+            <View style={styles.talk}>
+              <Grain radius={24} />
+              <Text style={styles.talkText}>Want to talk about your day?</Text>
+              <View style={styles.talkActions}>
+                <PrimaryButton label="Not now" variant="secondary" style={[styles.fill, styles.nested]} onPress={() => setShowTalk(false)} />
+                <PrimaryButton label="Let's Talk" style={styles.fill} onPress={() => navigation.navigate("Talk")} />
+              </View>
+            </View>
+          )}
+
+          <SuggestionDrawer suggestions={suggestions} onAdd={handleAdd} onDismiss={remove} onUndo={undo} />
+        </ScrollView>
+      </SafeAreaView>
+    </PaperBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  backgroundImage: {
-    flex: 1,
-    width: "100%",
-    height: "100%",
-  },
-  scrollView: {
-    flex: 1,
-    display: "flex",
-    paddingTop: 80, // Safe area padding for status bar
-  },
-  title: {
-    fontSize: 40,
-    fontFamily: "DMSans_900Black",
-    color: "#3D2817",
-    textAlign: "left",
-    marginTop: spacing.lg,
-  },
-  body: {
-    ...textStyles.body,
-    marginBottom: spacing.lg,
-    paddingLeft: 10,
-  },
+  fill: { flex: 1 },
+  content: { padding: spacing.lg, paddingTop: spacing.md, gap: spacing.md },
+  title: { ...UI.screenTitle },
+  body: { fontSize: 17, lineHeight: 24, fontFamily: FONT_FAMILIES.dmSansMedium, color: colors.textPrimary },
+  talk: { ...UI.card, padding: spacing.md, gap: spacing.md },
+  talkText: { fontSize: 18, lineHeight: 24, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textPrimary },
+  talkActions: { flexDirection: "row", gap: spacing.sm },
+  nested: { backgroundColor: colors.paperMid },
 });
 
 export default HomeScreen;

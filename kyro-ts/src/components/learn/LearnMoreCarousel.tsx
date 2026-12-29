@@ -5,10 +5,11 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Modal,
   ImageSourcePropType,
 } from 'react-native';
-import { colors, spacing, radii, shadows, FONT_FAMILIES } from '../../theme';
+import { Ionicons } from '@expo/vector-icons';
+import { InfoModal } from '../layout/InfoModal';
+import { colors, spacing, radii, shadows, FONT_FAMILIES, UI } from '../../theme';
 
 interface LearnMoreItem {
   id: string;
@@ -57,6 +58,15 @@ export const LearnMoreCarousel: React.FC<LearnMoreCarouselProps> = ({ items }) =
     setSelectedItem(item);
   };
 
+  const [completed, setCompleted] = useState<string[]>([]);
+  const content = selectedItem && (selectedItem.content || DEFAULT_CONTENT[selectedItem.id]);
+  const isDone = !!selectedItem && completed.includes(selectedItem.id);
+
+  const handleComplete = () => {
+    if (selectedItem && !isDone) setCompleted([...completed, selectedItem.id]);
+    handleCloseModal();
+  };
+
   const handleCloseModal = () => {
     setSelectedItem(null);
   };
@@ -72,9 +82,11 @@ export const LearnMoreCarousel: React.FC<LearnMoreCarouselProps> = ({ items }) =
   return (
     <View style={styles.container}>
       <Text style={styles.sectionTitle}>Learn More</Text>
+      <Text style={styles.progress}>{completed.length} of {items.length} lessons completed</Text>
 
       <ScrollView
         horizontal
+        style={styles.carousel}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
@@ -87,6 +99,8 @@ export const LearnMoreCarousel: React.FC<LearnMoreCarouselProps> = ({ items }) =
             ]}
             onPress={() => handleCardPress(item)}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`${item.title}${completed.includes(item.id) ? ', completed' : ''}`}
           >
             {item.icon ? (
               <item.icon width="100%" height="100%" preserveAspectRatio="xMidYMid slice" />
@@ -97,31 +111,24 @@ export const LearnMoreCarousel: React.FC<LearnMoreCarouselProps> = ({ items }) =
                 </Text>
               </View>
             )}
+            {completed.includes(item.id) && (
+              <View style={styles.done}>
+                <Ionicons name="checkmark" size={16} color={colors.textOnDark} />
+                <Text style={styles.doneText}>Completed</Text>
+              </View>
+            )}
           </TouchableOpacity>
         ))}
       </ScrollView>
 
-      {/* Info Modal */}
-      <Modal
+      <InfoModal
         visible={selectedItem !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={handleCloseModal}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>
-              {selectedItem?.content?.title || DEFAULT_CONTENT[selectedItem?.id || '1']?.title}
-            </Text>
-            <Text style={styles.modalDescription}>
-              {selectedItem?.content?.description || DEFAULT_CONTENT[selectedItem?.id || '1']?.description}
-            </Text>
-            <TouchableOpacity style={styles.okButton} onPress={handleCloseModal}>
-              <Text style={styles.okButtonText}>OK</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
+        title={content?.title ?? ''}
+        paragraphs={content ? [content.description] : []}
+        buttonLabel={isDone ? 'Completed. Close' : 'Mark as complete'}
+        onClose={handleCloseModal}
+        onButtonPress={handleComplete}
+      />
     </View>
   );
 };
@@ -131,12 +138,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   sectionTitle: {
-    fontSize: 28,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    marginBottom: spacing.md,
-    paddingHorizontal: spacing.lg,
+    ...UI.sectionTitle,
+    marginTop: spacing.xl,
+  },
+  carousel: {
+    marginHorizontal: -spacing.lg, // cards scroll to the screen edge
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
@@ -145,7 +151,7 @@ const styles = StyleSheet.create({
   card: {
     width: 200,
     height: 280,
-    borderRadius: radii.xxl,
+    borderRadius: 24,
     overflow: 'hidden',
     ...shadows.card,
   },
@@ -165,47 +171,24 @@ const styles = StyleSheet.create({
     color: 'rgba(0, 0, 0, 0.15)',
   },
 
-  // Modal styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
+  progress: {
+    fontSize: 15,
+    lineHeight: 21,
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textPrimary,
+    marginBottom: spacing.md,
+  },
+  done: {
+    position: 'absolute',
+    left: 12,
+    bottom: 12,
+    flexDirection: 'row',
     alignItems: 'center',
-    padding: spacing.xl,
-  },
-  modalContent: {
-    backgroundColor: colors.paperLight,
-    borderRadius: radii.xxl,
-    padding: spacing.xl,
-    width: '100%',
-    maxWidth: 400,
-  },
-  modalTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    marginBottom: spacing.md,
-  },
-  modalDescription: {
-    fontSize: 16,
-    fontWeight: '400',
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textPrimary,
-    lineHeight: 24,
-    marginBottom: spacing.md,
-  },
-  okButton: {
+    gap: 4,
     backgroundColor: colors.primaryTeal,
-    borderRadius: radii.pill,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    marginTop: spacing.md,
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
   },
-  okButtonText: {
-    fontSize: 16,
-    fontWeight: '600',
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.paperLight,
-  },
+  doneText: { fontSize: 14, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textOnDark },
 });

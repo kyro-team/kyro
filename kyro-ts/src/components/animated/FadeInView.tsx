@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { ViewProps } from 'react-native';
 import Animated, {
+  AnimatedProps,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
@@ -8,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { ANIMATION_CONFIG, EASING } from '../../utils/animations';
 
-interface FadeInViewProps extends Animated.AnimateProps<ViewProps> {
+interface FadeInViewProps extends AnimatedProps<ViewProps> {
   delay?: number;
   duration?: number;
   children: React.ReactNode;

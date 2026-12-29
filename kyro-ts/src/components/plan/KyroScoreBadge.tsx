@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors, spacing } from '../../theme';
+import { Grain } from '../layout/PaperBackground';
+import { colors, spacing, FONT_FAMILIES } from '../../theme';
 
 interface KyroScoreBadgeProps {
   score: number;
@@ -35,6 +36,7 @@ export const KyroScoreBadge: React.FC<KyroScoreBadgeProps> = ({
 
   return (
     <View style={[styles.container, currentSize.container, style]}>
+      <Grain radius={100} />
       <Text style={[styles.score, currentSize.score]}>{score}</Text>
       <Text style={[styles.label, currentSize.label]}>KYRO</Text>
     </View>
@@ -45,8 +47,6 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 100,
     backgroundColor: colors.paperLight,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',
@@ -57,10 +57,12 @@ const styles = StyleSheet.create({
   },
   score: {
     fontWeight: '700',
+    fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
   label: {
     fontWeight: '600',
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
     marginTop: -2,
   },

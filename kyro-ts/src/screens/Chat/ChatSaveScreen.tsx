@@ -1,12 +1,14 @@
-import React, { useContext } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import React, { useContext, useState } from "react";
+import { View, Text, StyleSheet, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BackButton } from "../../components/chat/BackButton";
+import { PrimaryButton } from "../../components/chat/PrimaryButton";
 import { FadeInView } from "../../components/animated/FadeInView";
-import { ParallaxBackground } from "../../components/animated/ParallaxBackground";
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
+import { InfoModal } from "../../components/layout/InfoModal";
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import { colors, spacing, FONT_FAMILIES, UI } from "../../theme";
 import { clearSession } from "../../utils/storage";
-import { saveReflectionSession } from "../../services/gemini";
+import { parseReflectionIntoItems, saveReflectionSession } from "../../services/gemini";
 import { AuthContext } from "../../../context/AuthContext";
 
 interface ChatSaveScreenProps {
@@ -14,199 +16,112 @@ interface ChatSaveScreenProps {
   route: any;
 }
 
-const ChatSaveScreen: React.FC<ChatSaveScreenProps> = ({
-  navigation,
-  route,
-}) => {
-  const reflections = route.params?.reflections || [];
-  const reflectionItems = route.params?.reflectionItems || [];
-  const transcript = route.params?.transcript || "";
-  console.log("transcript", transcript);
+const ChatSaveScreen: React.FC<ChatSaveScreenProps> = ({ navigation, route }) => {
+  const reflections: string[] = route.params?.reflections ?? [];
+  const reflectionItems: any[] = route.params?.reflectionItems ?? [];
+  const { transcript = "", userMessages = [] } = route.params ?? {};
   const { user } = useContext(AuthContext);
+  const [saving, setSaving] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
 
-  const userId = user?.id;
+  const handleDelete = () =>
+    Alert.alert("Delete this reflection?", "This can't be undone.", [
+      { text: "Keep it", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          await clearSession();
+          navigation.navigate("ChatConfirmation", { action: "deleted" });
+        },
+      },
+    ]);
 
-  const handleDelete = async () => {
-    console.log("Delete reflection");
-    // Clear the session storage
-    await clearSession();
-    navigation.navigate("ChatConfirmation", { action: "deleted" });
+  /** Edited or missing items are rebuilt from the summaries, so a save never dead-ends. */
+  const getItems = async (): Promise<any[]> => {
+    if (reflectionItems.length > 0) return reflectionItems;
+    const parsed = await parseReflectionIntoItems(reflections.join("\n"));
+    return parsed.length > 0 ? parsed : reflections.map((r) => ({ event: r, insight: r }));
   };
 
   const handleStore = async () => {
-    console.log("Store reflection");
-
+    if (!user?.id) {
+      Alert.alert("Not signed in", "Please sign in to save your reflection.");
+      return;
+    }
+    setSaving(true);
     try {
-      if (!userId) {
-        Alert.alert("Not signed in", "Please sign in to save your reflection.");
-        return;
-      }
-      if (reflectionItems.length === 0) {
-        Alert.alert("Nothing to save", "No reflection items were generated.");
-        return;
-      }
-      await saveReflectionSession({
-        userId,
-        notes: transcript,
-        items: reflectionItems,
-      });
-
-      navigation.navigate("ChatConfirmation", {
-        action: "saved",
-        reflections,
-        reflectionItems,
-        transcript,
-      });
+      await saveReflectionSession({ userId: user.id, notes: transcript, items: await getItems() });
+      navigation.navigate("ChatConfirmation", { action: "saved", reflections, userMessages });
     } catch (err) {
       console.error("Failed to save reflection session:", err);
-
-      Alert.alert(
-        "Save failed",
-        "We couldn’t save your reflection. Please try again."
-      );
+      Alert.alert("Save failed", "We couldn’t save your reflection. Please try again.");
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
   return (
-    <ParallaxBackground
-      source={require("../../../assets/chat_loading_background.png")}
-      style={styles.background}
-      resizeMode="cover"
-    >
-      <BackButton onPress={handleBack} />
+    <PaperBackground variant="reflect">
+      <BackButton onPress={() => navigation.goBack()} />
       <SafeAreaView style={styles.container} edges={["top"]}>
-        <View style={styles.content}>
-          <FadeInView delay={50}>
-            <Text style={styles.title}>
-              Amazing! Insights{"\n"}and patterns have{"\n"}been saved.
-            </Text>
-          </FadeInView>
+        <Text style={styles.title}>Keep this{"\n"}reflection?</Text>
+        <Text style={styles.body}>
+          Kyro has your insights ready. Store them to see patterns over time, or delete them now.
+        </Text>
+        <Text style={styles.link} accessibilityRole="button" onPress={() => setShowPrivacy(true)}>
+          How Kyro uses your data
+        </Text>
 
-          <FadeInView delay={100} style={styles.segmentedButtonContainer}>
-            <TouchableOpacity
-              style={styles.leftSegment}
-              onPress={handleDelete}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.leftSegmentText}>
-                Delete this{"\n"}reflection
-              </Text>
-            </TouchableOpacity>
-
-            <View style={styles.segmentDivider} />
-
-            <TouchableOpacity
-              style={styles.rightSegment}
-              onPress={handleStore}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.rightSegmentText}>
-                Store this{"\n"}reflection
-              </Text>
-            </TouchableOpacity>
-          </FadeInView>
-
-          <FadeInView delay={150}>
-            <Text style={styles.privacyText}>
-              Remember: Kyro NEVER shares or sells{"\n"}your data! Read more
-              about our{"\n"}
-              <Text style={styles.privacyLink}>privacy rules here</Text>.
-            </Text>
-          </FadeInView>
-        </View>
+        <FadeInView delay={100} style={styles.actions}>
+          <PrimaryButton
+            label={saving ? "Storing..." : "Store this reflection"}
+            variant="secondary"
+            onPress={handleStore}
+            disabled={saving}
+          />
+          <PrimaryButton
+            label="Delete this reflection"
+            variant="text"
+            onPress={handleDelete}
+            disabled={saving}
+          />
+        </FadeInView>
       </SafeAreaView>
-    </ParallaxBackground>
+
+      <InfoModal
+        visible={showPrivacy}
+        onClose={() => setShowPrivacy(false)}
+        title="How Kyro uses your data"
+        paragraphs={[
+          "Stored reflections are saved to your Kyro account.",
+          "Kyro uses Google Gemini to transcribe and summarize, so what you share is sent there to be processed.",
+          "Choosing Delete means this reflection is not saved to your account.",
+        ]}
+      />
+    </PaperBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
+  container: { flex: 1, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
+  title: { ...UI.screenTitle, marginTop: 56 },
+  body: {
+    fontSize: 18,
+    lineHeight: 26,
+    fontFamily: FONT_FAMILIES.dmSansMedium,
+    color: colors.textPrimary,
+    marginTop: spacing.md,
   },
-  container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    alignItems: "center",
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.xxxl * 2.5,
-  },
-  title: {
-    fontSize: 38,
-    fontWeight: "700",
+  actions: { flex: 1, justifyContent: "flex-end", gap: spacing.sm },
+  link: {
+    fontSize: 16,
+    lineHeight: 22,
+    marginTop: spacing.sm,
     fontFamily: FONT_FAMILIES.dmSansBold,
-    color: "#3B2418",
-    lineHeight: 41,
-    textAlign: "center",
-    marginBottom: spacing.xxxl,
-    maxWidth: "85%",
-  },
-  segmentedButtonContainer: {
-    flexDirection: "row",
-    height: 56,
-    borderRadius: 38,
-    borderWidth: 2,
-    borderColor: "#F5F0E6",
-    overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-    marginBottom: spacing.lg,
-  },
-  leftSegment: {
-    flex: 1,
-    backgroundColor: "#EAE3D2",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.md,
-  },
-  leftSegmentText: {
-    fontSize: 14,
-    fontWeight: "500",
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: "#3B2418",
-    textAlign: "center",
-    lineHeight: 18,
-  },
-  segmentDivider: {
-    width: 1,
-    backgroundColor: "#F5F0E6",
-    opacity: 0.5,
-  },
-  rightSegment: {
-    flex: 1.1,
-    backgroundColor: "#157B7B",
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.md,
-  },
-  rightSegmentText: {
-    fontSize: 14,
-    fontWeight: "500",
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: "#FFFFFF",
-    textAlign: "center",
-    lineHeight: 18,
-  },
-  privacyText: {
-    fontSize: 12,
-    fontWeight: "400",
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    fontStyle: "italic",
-    color: "#F5F0E6",
-    textAlign: "center",
-    lineHeight: 16,
-    maxWidth: "90%",
-  },
-  privacyLink: {
+    color: colors.textPrimary,
     textDecorationLine: "underline",
+    paddingVertical: spacing.sm,
   },
 });
 

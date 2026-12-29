@@ -1,267 +1,93 @@
-import React from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-  ImageBackground,
-} from "react-native";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
+import { BackButton } from "../../components/chat/BackButton";
+import { PrimaryButton } from "../../components/chat/PrimaryButton";
+import { FadeInView } from "../../components/animated/FadeInView";
+import { Grain, PaperBackground } from "../../components/layout/PaperBackground";
+import { KyroScoreModal } from "../../components/plan/KyroScoreModal";
+import { formatPlace, formatRange, useTodayEvents } from "../../data/today";
+import { colors, spacing, FONT_FAMILIES, UI } from "../../theme";
 
 interface EventDetailsScreenProps {
   navigation: any;
   route: any;
 }
 
-const EventDetailsScreen: React.FC<EventDetailsScreenProps> = ({
-  navigation,
-  route,
-}) => {
-  const event = route.params?.event;
-
-  if (!event) {
-    return (
-      <View style={styles.container}>
-        <Text>Event not found</Text>
-      </View>
-    );
-  }
-
-  const handleBack = () => {
-    navigation.goBack();
-  };
-
-  const handleIgnore = () => {
-    navigation.goBack();
-  };
-
-  const handleApply = () => {
-    navigation.navigate("Reschedule", { event });
-  };
+const EventDetailsScreen: React.FC<EventDetailsScreenProps> = ({ navigation, route }) => {
+  const event = useTodayEvents().find((e) => e.id === route.params?.eventId);
+  const [showScoreInfo, setShowScoreInfo] = useState(false);
 
   return (
-    <ImageBackground
-      source={require("../../../assets/paper-texture.jpg")}
-      style={styles.background}
-      resizeMode="cover"
-    >
-      <View style={styles.container}>
-        <SafeAreaView style={styles.safeArea} edges={["top"]}>
-          {/* Header */}
-          <View style={styles.header}>
-            <TouchableOpacity onPress={handleBack} style={styles.backButton}>
-              <Ionicons
-                name="arrow-back"
-                size={28}
-                color={colors.textPrimary}
-              />
-            </TouchableOpacity>
-          </View>
+    <PaperBackground variant={event?.warning ? "rust" : "paper"}>
+      <BackButton onPress={() => navigation.goBack()} />
+      <SafeAreaView style={styles.safeArea} edges={["top"]}>
+        <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          <FadeInView>
+            <View style={styles.card}>
+              <Grain radius={24} />
+              {!event ? (
+                <Text style={styles.body}>This event is no longer on your calendar.</Text>
+              ) : (
+                <>
+                  <Text style={styles.title}>{event.title}</Text>
+                  <Text style={styles.place}>{formatPlace(event.location)}</Text>
+                  <Text style={styles.time}>{formatRange(event)}</Text>
 
-          {/* Content */}
-          <ScrollView
-            style={styles.scrollView}
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Event Card */}
-            <View style={styles.eventCard}>
-              {/* Title Section */}
-              <Text style={styles.eventTitle}>{event.title}</Text>
-              <Text style={styles.eventSubtitle}>at {event.location}</Text>
-              <Text style={styles.eventTime}>
-                {event.start} – {event.end}
-              </Text>
-              <Text style={styles.eventTime}>{event.time}</Text>
+                  <Text style={styles.body}>{event.note}</Text>
+                  {event.suggestion && <Text style={styles.suggestion}>{event.suggestion}</Text>}
 
-              {/* Score Badge */}
-              {event.kyroScore && (
-                <View style={styles.scoreBadge}>
-                  <Text style={styles.scoreNumber}>{event.kyroScore}</Text>
-                  <Text style={styles.scoreLabel}>KYRO</Text>
-                </View>
-              )}
-
-              {/* Warning Message */}
-              {event.warningMessage && (
-                <View style={styles.messageSection}>
-                  <Text style={styles.messageText}>{event.warningMessage}</Text>
-                </View>
-              )}
-
-              {event.warning && (
-                <View style={styles.messageSection}>
-                  <Text style={styles.suggestionText}>
-                    Suggestion: Reschedule this event for at least an hour
-                    later.
+                  <View style={styles.score} accessible accessibilityLabel={`Kyro score ${event.kyroScore}`}>
+                    <Text style={styles.scoreNumber}>{event.kyroScore}</Text>
+                    <Text style={styles.scoreLabel}>KYRO</Text>
+                  </View>
+                  <Text style={styles.link} accessibilityRole="button" onPress={() => setShowScoreInfo(true)}>
+                    What does this score mean?
                   </Text>
-                </View>
+
+                  <View style={styles.actions}>
+                    <PrimaryButton
+                      label="Keep as is"
+                      variant="secondary"
+                      style={[styles.action, styles.nested]}
+                      onPress={() => navigation.goBack()}
+                    />
+                    <PrimaryButton
+                      label="Reschedule"
+                      style={styles.action}
+                      onPress={() => navigation.navigate("Reschedule", { eventId: event.id })}
+                    />
+                  </View>
+                </>
               )}
-
-              {/* Action Buttons */}
-              <View style={styles.actionButtons}>
-                <TouchableOpacity
-                  style={styles.ignoreButton}
-                  onPress={handleIgnore}
-                >
-                  <Text style={styles.ignoreButtonText}>Ignore</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.applyButton}
-                  onPress={handleApply}
-                >
-                  <Text style={styles.applyButtonText}>Apply</Text>
-                </TouchableOpacity>
-              </View>
             </View>
-          </ScrollView>
-        </SafeAreaView>
-      </View>
-    </ImageBackground>
+          </FadeInView>
+        </ScrollView>
+      </SafeAreaView>
+      <KyroScoreModal visible={showScoreInfo} onClose={() => setShowScoreInfo(false)} />
+    </PaperBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  background: {
-    flex: 1,
+  safeArea: { flex: 1 },
+  scrollContent: { padding: spacing.lg, paddingTop: 56 },
+  card: { ...UI.card, padding: spacing.lg },
+  title: { ...UI.screenTitle },
+  place: { fontSize: 15, lineHeight: 21, fontFamily: FONT_FAMILIES.dmSansMedium, color: colors.textPrimary, marginTop: spacing.xs },
+  time: { fontSize: 17, lineHeight: 23, fontFamily: FONT_FAMILIES.dmSansSemiBold, color: colors.textPrimary, marginTop: spacing.sm },
+  body: { fontSize: 16, lineHeight: 23, fontFamily: FONT_FAMILIES.dmSansRegular, color: colors.textPrimary, marginTop: spacing.md },
+  suggestion: { fontSize: 16, lineHeight: 23, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textPrimary, marginTop: spacing.md },
+  score: { alignItems: "center", marginTop: spacing.lg },
+  scoreNumber: { fontSize: 72, lineHeight: 80, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textPrimary },
+  scoreLabel: { fontSize: 18, lineHeight: 24, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textPrimary },
+  link: {
+    fontSize: 14, lineHeight: 20, fontFamily: FONT_FAMILIES.dmSansSemiBold, color: colors.textPrimary,
+    textDecorationLine: "underline", textAlign: "center", paddingVertical: spacing.sm,
   },
-  container: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  safeArea: {
-    flex: 1,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  backButton: {
-    padding: spacing.xs,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: spacing.lg,
-  },
-  eventCard: {
-    borderRadius: 24,
-    padding: spacing.xl,
-  },
-  eventTitle: {
-    fontSize: 32,
-    fontWeight: "700",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  eventSubtitle: {
-    fontSize: 16,
-    fontWeight: "400",
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  eventTime: {
-    fontSize: 14,
-    fontWeight: "400",
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textSecondary,
-    marginBottom: spacing.xl,
-  },
-  scoreBadge: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    borderWidth: 3,
-    borderColor: colors.textPrimary,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    marginBottom: spacing.xl,
-    backgroundColor: "transparent",
-  },
-  scoreNumber: {
-    fontSize: 36,
-    fontWeight: "700",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-  },
-  scoreLabel: {
-    fontSize: 12,
-    fontWeight: "600",
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.textPrimary,
-    letterSpacing: 1,
-  },
-  messageSection: {
-    marginBottom: spacing.lg,
-  },
-  messageText: {
-    fontSize: 15,
-    fontWeight: "400",
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textPrimary,
-    lineHeight: 22,
-    marginBottom: spacing.md,
-  },
-  suggestionText: {
-    fontSize: 15,
-    fontWeight: "500",
-    fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: colors.textPrimary,
-    lineHeight: 22,
-  },
-  actionButtons: {
-    flexDirection: "row",
-    gap: spacing.md,
-    marginTop: spacing.xl,
-  },
-  ignoreButton: {
-    flex: 1,
-    backgroundColor: "transparent",
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    borderRadius: 100,
-    paddingVertical: spacing.md,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ignoreButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.textPrimary,
-  },
-  applyButton: {
-    flex: 1,
-    backgroundColor: colors.backgroundBrown,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    borderRadius: 100,
-    paddingVertical: spacing.md,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  applyButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.paperLight,
-  },
+  actions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.lg },
+  action: { flex: 1, paddingHorizontal: spacing.sm },
+  nested: { backgroundColor: colors.paperMid },
 });
 
 export default EventDetailsScreen;

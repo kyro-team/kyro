@@ -1,36 +1,51 @@
 // screens/chat/ChatListeningScreen.tsx
 import React, { useState, useRef, useEffect } from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Linking } from "react-native";
 import { Audio } from "expo-av";
 
-import { GradientBackground } from "../../components/chat/GradientBackground";
-import { BackButton } from "../../components/chat/BackButton";
-import { CircularActionButton } from "../../components/chat/CircularActionButton";
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
-
+import { PrimaryButton } from "../../components/chat/PrimaryButton";
+import { VoiceControls } from "../../components/chat/VoiceControls";
+import { VoiceScreen } from "../../components/chat/VoiceScreen";
 import { transcribeAudio } from "../../services/gemini";
-import { loadSession, saveSession, type Message, type ChatSession } from "../../utils/storage";
+import { loadSession, saveSession, type Message } from "../../utils/storage";
+import { spacing } from "../../theme";
 
-interface ChatListeningScreenProps {
-  navigation: any;
-}
+type Status = "starting" | "listening" | "paused" | "transcribing" | "blocked" | "failed";
 
-const ChatListeningScreen: React.FC<ChatListeningScreenProps> = ({ navigation }) => {
-  const [isPaused, setIsPaused] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isTranscribing, setIsTranscribing] = useState(false);
+const COPY: Record<Status, { title: string; message?: string }> = {
+  starting: { title: "Getting ready..." },
+  listening: { title: "I'm listening" },
+  paused: { title: "Paused", message: "Take your time. Nothing is lost." },
+  transcribing: { title: "Got it...", message: "Turning what you said into words." },
+  blocked: {
+    title: "Kyro can't\nhear you",
+    message: "Microphone access is off. Turn it on in Settings, or type instead.",
+  },
+  failed: {
+    title: "That didn't\ncome through",
+    message: "Kyro couldn't make out that recording. Try again, or type instead.",
+  },
+};
+
+const ChatListeningScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const [status, setStatus] = useState<Status>("starting");
   const recorderRef = useRef<Audio.Recording | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     startRecording();
-    return () => stopRecordingSilently();
+    return () => {
+      mountedRef.current = false;
+      stopRecordingSilently();
+    };
   }, []);
 
   const startRecording = async () => {
+    setStatus("starting");
     try {
       const perm = await Audio.requestPermissionsAsync();
-      if (!perm.granted) return;
+      if (!perm.granted) return setStatus("blocked");
 
       await Audio.setAudioModeAsync({
         allowsRecordingIOS: true,
@@ -42,141 +57,101 @@ const ChatListeningScreen: React.FC<ChatListeningScreenProps> = ({ navigation })
       );
 
       recorderRef.current = recording;
-      setIsRecording(true);
-      setIsPaused(false);
+      // Left the screen while the recorder was starting
+      if (!mountedRef.current) return stopRecordingSilently();
+      setStatus("listening");
     } catch (err) {
       console.error("Failed to start recording:", err);
+      setStatus("failed");
     }
   };
 
-  const handlePause = async () => {
+  const handleMic = async () => {
     const rec = recorderRef.current;
-    if (!rec) return;
+    if (!rec) return startRecording();
 
-    if (isPaused) {
+    if (status === "paused") {
       await rec.startAsync();
-      setIsPaused(false);
+      setStatus("listening");
     } else {
       await rec.pauseAsync();
-      setIsPaused(true);
+      setStatus("paused");
     }
   };
 
   const stopRecordingSilently = async () => {
-    try {
-      await recorderRef.current?.stopAndUnloadAsync();
-    } catch {}
+    const rec = recorderRef.current;
     recorderRef.current = null;
+    try {
+      await rec?.stopAndUnloadAsync();
+    } catch {}
   };
 
-  const handleDone = async () => {
-    if (!recorderRef.current) return;
+  /** Stops recording and adds what was said to the session. False if nothing was heard. */
+  const keepWhatWasSaid = async () => {
+    const rec = recorderRef.current;
+    if (!rec) return false;
+    recorderRef.current = null;
+    setStatus("transcribing");
 
-    setIsTranscribing(true);
+    await rec.stopAndUnloadAsync();
+    const uri = rec.getURI();
+    const text = uri ? (await transcribeAudio(uri)).trim() : "";
+    if (!text) return false;
+
+    const session = await loadSession();
+    const message: Message = { id: Date.now().toString(), text, isUser: true };
+    await saveSession({
+      messages: [...(session?.messages ?? []), message],
+      timestamp: Date.now(),
+      mode: "text",
+    });
+    return true;
+  };
+
+  const finish = async (next: () => void) => {
     try {
-      await recorderRef.current.stopAndUnloadAsync();
-      const uri = recorderRef.current.getURI();
-      recorderRef.current = null;
-
-      if (!uri) return navigation.navigate("ChatAnythingElse");
-
-      const text = await transcribeAudio(uri);
-
-      const session = await loadSession();
-      const previous = session?.messages ?? [];
-
-      const newMessage: Message = {
-        id: Date.now().toString(),
-        text: text.trim(),
-        isUser: true,
-      };
-
-      const updatedMessages = [...previous, newMessage];
-
-      await saveSession({
-        messages: updatedMessages,
-        timestamp: Date.now(),
-        mode: "text",
-      });
-
-      navigation.navigate("ChatAnythingElse");
+      if (await keepWhatWasSaid()) return next();
     } catch (err) {
       console.error("Transcription failed:", err);
-      navigation.navigate("ChatAnythingElse");
-    } finally {
-      setIsTranscribing(false);
     }
+    setStatus("failed");
   };
 
-  const handleBack = async () => {
-    await stopRecordingSilently();
-    navigation.goBack();
-  };
+  const goToTyping = () => navigation.replace("InputSwitching", { mode: "chat" });
+
+  // Switching to typing keeps the speech so far instead of dropping it
+  const handleType = () => (recorderRef.current ? finish(goToTyping) : goToTyping());
+
+  const handleDone = () => finish(() => navigation.replace("ChatAnythingElse"));
+
+  const recording = status === "listening" || status === "paused";
 
   return (
-    <GradientBackground>
-      <BackButton onPress={handleBack} />
-
-      <SafeAreaView style={styles.container} edges={["bottom"]}>
-        <View style={styles.content}>
-          {/* Title section */}
-          <View style={styles.titleSection}>
-            <Text style={styles.title}>
-              {isTranscribing ? "Transcribing..." : isPaused ? "Paused..." : "Listening..."}
-            </Text>
-          </View>
-
-          {/* Action buttons at bottom */}
-          <View style={styles.actionsContainer}>
-            <CircularActionButton
-              icon="chatbubbles"
-              onPress={() => navigation.navigate("InputSwitching", { mode: "chat" })}
-            />
-
-            <CircularActionButton
-              icon={isPaused ? "play" : "pause"}
-              variant="primary"
-              size={100}
-              onPress={handlePause}
-            />
-
-            <CircularActionButton
-              icon="checkmark"
-              onPress={handleDone}
-            />
-          </View>
-        </View>
-      </SafeAreaView>
-    </GradientBackground>
+    <VoiceScreen
+      title={COPY[status].title}
+      message={COPY[status].message}
+      mood={status === "listening" ? "listening" : status === "transcribing" ? "thinking" : "idle"}
+      onBack={() => navigation.goBack()}
+    >
+      {status === "blocked" && (
+        <PrimaryButton
+          label="Open Settings"
+          variant="secondary"
+          onPress={() => Linking.openSettings()}
+          style={{ marginBottom: spacing.xl }}
+        />
+      )}
+      <VoiceControls
+        micIcon={status === "listening" ? "pause" : status === "paused" ? "play" : "mic"}
+        micLabel={status === "listening" ? "Pause" : status === "paused" ? "Resume" : "Try again"}
+        onMic={handleMic}
+        onType={handleType}
+        onDone={recording ? handleDone : undefined}
+        disabled={status === "starting" || status === "transcribing"}
+      />
+    </VoiceScreen>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: "flex-end",
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.xl,
-  },
-  titleSection: {
-    marginBottom: spacing.xl,
-    alignItems: "flex-start",
-    paddingHorizontal: spacing.sm,
-  },
-  title: {
-    fontSize: 42,
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-  },
-  actionsContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-});
 
 export default ChatListeningScreen;

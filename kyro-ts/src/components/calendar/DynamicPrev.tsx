@@ -1,124 +1,68 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { ShadowView } from "react-native-inner-shadow";
+import { AnimatedPressable } from "../animated/AnimatedPressable";
+import { Grain } from "../layout/PaperBackground";
+import { DayTimeline } from "./DayTimeline";
+import { CURRENT_TIME, DayEvent, formatRange } from "../../data/today";
+import { colors, FONT_FAMILIES, spacing } from "../../theme";
 
-const events = [
-  { title: "Breakfast w/ Jamie", start: "10:00", end: "11:00" },
-  { title: "San Francisco Art’s Festival", start: "10:30", end: "13:00" },
-  { title: "Lunch", start: "13:00", end: "14:00" },
-];
+const GUTTER_INSET = 14;
+const TWO_LINES = 48; // shorter events put the title and time on one line
 
-function getEventHeight(start: string, end: string) {
-  const [startH, startM] = start.split(":").map(Number);
-  const [endH, endM] = end.split(":").map(Number);
-  const startTotal = startH * 60 + startM;
-  const endTotal = endH * 60 + endM;
-  const minutes = Math.max(endTotal - startTotal, 30); // at least 30 mins
-  // Example: every 30 mins = 34px
-  return Math.round((minutes / 30) * 50);
+interface DayPanelProps {
+  events: DayEvent[];
+  busy: boolean;
+  onPress: () => void;
 }
 
-function timeToMinutes(time: string) {
-  const [h, m] = time.split(":").map(Number);
-  return h * 60 + m;
-}
-
-const MaskGroup: React.FC = () => {
-  // Reference start time (first event)
-  const baseStartMin = timeToMinutes(events[0].start);
-  const verticalGap = 12; // gap between events
-
+/** The day at a glance: teal when calm, rust when busy. Opens the full plan. */
+const DayPanel: React.FC<DayPanelProps> = ({ events, busy, onPress }) => {
   return (
-    <View style={styles.container}>
-      <View
-        // inset
-        // backgroundColor="#f0f0f0"
-        // shadowColor="#00000066"
-        // shadowOffset={{ width: 3, height: 3 }}
-        // shadowBlur={5}
-        style={styles.calendarCard}
-      >
-        {events.map((event, idx) => {
-          const eventStartMin = timeToMinutes(event.start);
-          const height = getEventHeight(event.start, event.end);
-
-          // Compute top offset relative to the earliest event's start time
-          const diffFromBase = eventStartMin - baseStartMin;
-          // e.g., If diff = 30, and every 30 min is 50px, then shift by 50px
-          const top = diffFromBase * (50 / 30) + idx * verticalGap;
-
-          let left = 16;
-          // Optional: If this event starts before the previous ends (overlap), shift right
-          if (idx > 0 && eventStartMin < timeToMinutes(events[idx - 1].end)) {
-            left += 32;
-          }
-
-          const style = [
-            styles.eventCard,
-            {
-              top,
-              left,
-              zIndex: events.length - idx,
-              height,
-            },
-          ];
-
-          return (
-            <View key={event.title} style={style}>
-              <Text style={styles.eventTitle}>{event.title}</Text>
-              <Text style={styles.eventTime}>
-                {event.start} – {event.end}
-              </Text>
-            </View>
-          );
-        })}
-      </View>
-    </View>
+    <AnimatedPressable
+      onPress={onPress}
+      scaleValue={0.98}
+      style={[styles.panel, { backgroundColor: busy ? colors.error : colors.primaryTeal }]}
+      accessibilityRole="button"
+      accessibilityLabel="Today's events. Open your plan"
+    >
+      <Grain radius={32} />
+      <DayTimeline
+        events={events}
+        minuteHeight={1.1}
+        gutter={44}
+        labelColor={colors.textOnDark}
+        now={{ time: CURRENT_TIME, color: colors.textOnDark, bleed: GUTTER_INSET }}
+        renderEvent={(event, height) => (
+          <View style={[styles.event, height < TWO_LINES && styles.eventShort]}>
+            <Grain />
+            <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
+            <Text style={styles.time} numberOfLines={1}>{formatRange(event)}</Text>
+          </View>
+        )}
+      />
+    </AnimatedPressable>
   );
 };
 
-export default MaskGroup;
+export default DayPanel;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 20,
-  },
-  calendarCard: {
-    backgroundColor: "#207b82",
-    borderRadius: 40,
-    paddingBottom: 90,
+  panel: {
+    borderRadius: 32,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 5,
+    paddingVertical: spacing.lg,
+    paddingLeft: GUTTER_INSET,
+  },
+  event: {
     flex: 1,
-    opacity: 0.8,
+    backgroundColor: colors.paperLight,
+    borderTopLeftRadius: 12,
+    borderBottomLeftRadius: 12,
+    overflow: "hidden",
+    paddingVertical: 10,
+    paddingHorizontal: spacing.md,
   },
-  eventCard: {
-    position: "absolute",
-    backgroundColor: "rgba(241, 237, 216, 0.86)",
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: "#000",
-    shadowOpacity: 0.12,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
-    width: "100%", // adjust or set to '100%' if you want full width
-  },
-  eventTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#250F02",
-  },
-  eventTime: {
-    fontSize: 12,
-    fontWeight: "500",
-    color: "#250F02",
-    marginTop: 4,
-  },
+  eventShort: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm, paddingVertical: 0 },
+  title: { flexShrink: 1, fontSize: 16, lineHeight: 21, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.textPrimary },
+  time: { fontSize: 13, lineHeight: 18, fontFamily: FONT_FAMILIES.dmSansMedium, color: colors.textPrimary },
 });

@@ -1,19 +1,15 @@
 import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Modal,
-  TouchableOpacity,
-  ImageBackground,
-} from "react-native";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThisWeekCard } from "../../components/learn/ThisWeekCard";
 import { InsightCard } from "../../components/learn/InsightCard";
-import { SuggestionList } from "../../components/learn/SuggestionList";
+import { EnergyChart } from "../../components/learn/EnergyChart";
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import { KyroScoreModal } from "../../components/plan/KyroScoreModal";
+import { SuggestionDrawer } from "../../components/suggestions/SuggestionDrawer";
+import { useSuggestions } from "../../components/suggestions/useSuggestions";
 import { LearnMoreCarousel } from "../../components/learn/LearnMoreCarousel";
-import { colors, spacing, radii, FONT_FAMILIES } from "../../theme";
+import { colors, spacing, UI } from "../../theme";
 
 // Import lesson icons
 import MoodAndMusicIcon from "../../../assets/lessons-icons/mood-and-music.svg";
@@ -26,14 +22,14 @@ interface LearnScreenProps {
 }
 
 // Static data
-const SUGGESTIONS = [
+const INITIAL_SUGGESTIONS = [
   {
     id: "1",
     text: "Try scheduling team meetings after lunch when you're more energized, not first thing in the morning.",
   },
   {
     id: "2",
-    text: "You have 4 group project hours scheduled. Consider blocking 15 minutes before each session for solo prep to feel less overwhelmed.",
+    text: "Group projects tend to drain you. Try blocking 15 minutes before each one for solo prep.",
   },
 ];
 
@@ -64,23 +60,34 @@ const LEARN_MORE_ITEMS = [
   },
 ];
 
+// Sample scores. They average to the 80 shown above.
+const WEEK_ENERGY = [
+  { day: "Sun", value: 78 },
+  { day: "Mon", value: 70 },
+  { day: "Tue", value: 74 },
+  { day: "Wed", value: 84 },
+  { day: "Thu", value: 81 },
+  { day: "Fri", value: 85 },
+  { day: "Sat", value: 88 },
+];
+
+/** The last full Sunday to Saturday week, e.g. "December 13 – December 19" */
+function thisWeek() {
+  const day = (offset: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - d.getDay() + offset);
+    return d.toLocaleDateString("en-US", { month: "long", day: "numeric" });
+  };
+  return `${day(-7)} – ${day(-1)}`;
+}
+
 const LearnScreen: React.FC<LearnScreenProps> = ({ navigation }) => {
   const [showScoreModal, setShowScoreModal] = useState(false);
 
-  const handleAddSuggestion = (id: string) => {
-    console.log("Add suggestion:", id);
-  };
-
-  const handleDismissSuggestion = (id: string) => {
-    console.log("Dismiss suggestion:", id);
-  };
+  const { suggestions, remove, undo } = useSuggestions(INITIAL_SUGGESTIONS);
 
   return (
-    <ImageBackground
-      source={require("../../../assets/paper-texture.jpg")}
-      style={styles.container}
-      resizeMode="cover"
-    >
+    <PaperBackground>
       <SafeAreaView style={styles.safeArea} edges={["top"]}>
         {/* Header */}
         <View style={styles.header}>
@@ -95,84 +102,52 @@ const LearnScreen: React.FC<LearnScreenProps> = ({ navigation }) => {
         >
           {/* This Week Card */}
           <ThisWeekCard
-            dateRange="November 2nd – November 8th"
+            dateRange={thisWeek()}
             score={80}
             scoreChange={7}
-            scoreDescription="You are currently very cognizant of the potential stressed in your work and have been prioritizing rest and recovery. Nice job!"
+            scoreDescription="Your days left you with plenty of energy, and more than the week before. Nice job!"
             zoneTitle="You're in the Green Zone!"
             zoneDescription="This means you're in a great place to combat burnout, if necessary."
-            ctaText="Take 10 minutes to do something that restores your energy. You're doing really, really high."
+            ctaText="Take 10 minutes to do something that restores your energy. You're doing really, really well."
             onScoreInfoPress={() => setShowScoreModal(true)}
           />
 
+          <EnergyChart data={WEEK_ENERGY} />
+
           {/* Insight Cards */}
           <InsightCard
-            title="Social lunches and creative work"
-            description="consistently boost your mood. You've had 3 energizing social events this week."
-            accentColor="#5A9B93"
+            title="What Energizes You"
+            description="Social lunches and creative work consistently boost your mood. You've had 3 energizing social events last week."
+            accentColor={colors.primaryTeal}
           />
 
           <InsightCard
             title="What Drains You"
             description="Group project work tends to leave you feeling stressed and exhausted. Consider breaking these into smaller chunks with breaks in between."
-            accentColor="#C17A6F"
+            accentColor={colors.error}
           />
 
           <InsightCard
             title="Your Energy Rhythm"
             description="You tend to feel most energized mid-morning after coffee. Late afternoon (2-4pm) is when you notice feeling drained."
-            accentColor="#A8C59A"
+            accentColor="#98AC64"
           />
 
           {/* Suggestions */}
-          <SuggestionList
-            suggestions={SUGGESTIONS}
-            onAdd={handleAddSuggestion}
-            onDismiss={handleDismissSuggestion}
-          />
+          <Text style={styles.sectionTitle}>For Next Week</Text>
+          <SuggestionDrawer suggestions={suggestions} onAdd={remove} onDismiss={remove} onUndo={undo} />
 
           {/* Learn More Carousel */}
           <LearnMoreCarousel items={LEARN_MORE_ITEMS} />
         </ScrollView>
       </SafeAreaView>
 
-      {/* Kyro Score Modal */}
-      <Modal
-        visible={showScoreModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowScoreModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>What's a Kyro Score?</Text>
-            <Text style={styles.modalDescription}>
-              Your score reflects how well you're listening to yourself. It
-              measures whether you're noticing your emotional patterns and
-              scheduling in ways that prevent burnout.
-            </Text>
-            <Text style={styles.modalDescription}>
-              Higher scores mean you're staying aware and taking action when you
-              need rest. It's about self-awareness, not "productivity".
-            </Text>
-            <TouchableOpacity
-              style={styles.okButton}
-              onPress={() => setShowScoreModal(false)}
-            >
-              <Text style={styles.okButtonText}>OK</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </ImageBackground>
+      <KyroScoreModal visible={showScoreModal} onClose={() => setShowScoreModal(false)} />
+    </PaperBackground>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.paperLight,
-  },
   safeArea: {
     flex: 1,
   },
@@ -181,62 +156,21 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.screenTitle,
+  },
+  sectionTitle: {
+    ...UI.sectionTitle,
+    marginTop: spacing.md,
+    marginBottom: spacing.md,
   },
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     paddingHorizontal: spacing.lg,
-    paddingBottom: 120,
+    paddingBottom: spacing.xl,
   },
 
-  // Modal styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.5)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: spacing.xl,
-  },
-  modalContent: {
-    backgroundColor: colors.paperLight,
-    borderRadius: radii.xxl,
-    padding: spacing.xl,
-    width: "100%",
-    maxWidth: 400,
-  },
-  modalTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    marginBottom: spacing.md,
-  },
-  modalDescription: {
-    fontSize: 16,
-    fontWeight: "400",
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textPrimary,
-    lineHeight: 24,
-    marginBottom: spacing.md,
-  },
-  okButton: {
-    backgroundColor: colors.primaryTeal,
-    borderRadius: radii.pill,
-    paddingVertical: spacing.md,
-    alignItems: "center",
-    marginTop: spacing.md,
-  },
-  okButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.paperLight,
-  },
 });
 
 export default LearnScreen;

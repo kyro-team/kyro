@@ -37,15 +37,10 @@ export default function App() {
     async function prepare() {
       try {
         // Hide Expo splash screen immediately so our custom LoadingScreen shows
-        console.log(
-          "Loading screen: Hiding Expo splash, showing custom loading screen..."
-        );
         await SplashScreen.hideAsync();
 
         // Show our custom loading screen for 4 seconds
-        console.log("Loading screen: Showing for 4 seconds...");
         await new Promise((resolve) => setTimeout(resolve, 4000));
-        console.log("Loading screen: Done waiting, ready to show app");
       } finally {
         setIsReady(true);
       }
@@ -56,10 +51,7 @@ export default function App() {
     }
   }, [fontsLoaded]);
 
-  console.log("App render - fontsLoaded:", fontsLoaded, "isReady:", isReady);
-
   if (!fontsLoaded || !isReady) {
-    console.log("Loading screen: Showing LoadingScreen component");
     return <LoadingScreen showText={true} />;
   }
 
@@ -68,7 +60,7 @@ export default function App() {
       <AuthProvider>
         <NavigationContainer>
           <RootNavigator />
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
         </NavigationContainer>
       </AuthProvider>
     </SafeAreaProvider>

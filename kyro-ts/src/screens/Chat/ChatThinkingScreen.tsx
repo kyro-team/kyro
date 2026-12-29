@@ -1,22 +1,21 @@
 // screens/chat/ChatThinkingScreen.tsx
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { View, StyleSheet } from "react-native";
 
-import { GradientBackground } from "../../components/chat/GradientBackground";
+import { VoiceScreen } from "../../components/chat/VoiceScreen";
 import { LoadingBar } from "../../components/chat/LoadingBar";
 import {
   generateReflections,
   parseReflectionIntoItems,
 } from "../../services/gemini";
 
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
+import { spacing } from "../../theme";
 
 const LOADING_MESSAGES = [
-  "Thinking…",
-  "Processing your reflections…",
-  "Almost there…",
+  "Processing...",
   "Interesting...",
+  "Summarizing...",
+  "Reflecting...",
 ];
 
 interface ChatThinkingScreenProps {
@@ -40,7 +39,7 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({
   useEffect(() => {
     const interval = setInterval(() => {
       setStep((prev) => (prev + 1) % LOADING_MESSAGES.length);
-    }, 1200);
+    }, 1800);
 
     return () => clearInterval(interval);
   }, []);
@@ -84,6 +83,7 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({
           reflections,
           reflectionItems,
           userMessages,
+          transcript,
         });
       }, 300);
     } catch (err) {
@@ -102,6 +102,7 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({
         navigation.replace("ChatReflection", {
           reflections: fallbackReflections,
           reflectionItems: null,
+          userMessages,
           transcript,
         });
       }, 300);
@@ -109,35 +110,16 @@ const ChatThinkingScreen: React.FC<ChatThinkingScreenProps> = ({
   };
 
   return (
-    <GradientBackground>
-      <SafeAreaView style={styles.container}>
-        <View style={styles.content}>
-          <Text style={styles.loadingText}>{LOADING_MESSAGES[step]}</Text>
-
-          <LoadingBar progress={progress} animated={true} />
-        </View>
-      </SafeAreaView>
-    </GradientBackground>
+    <VoiceScreen title={LOADING_MESSAGES[step]} message="Kyro is finding what mattered in what you shared." mood="thinking">
+      <View style={styles.bar}>
+        <LoadingBar progress={progress} animated={true} />
+      </View>
+    </VoiceScreen>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    gap: spacing.xl,
-  },
-  loadingText: {
-    fontSize: 32,
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    textAlign: "center",
-  },
+  bar: { alignItems: "center", marginBottom: spacing.xl },
 });
 
 export default ChatThinkingScreen;

@@ -12,8 +12,8 @@ import { BackButton } from '../../components/chat/BackButton';
 import { ChatBubble } from '../../components/chat/ChatBubble';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { FadeInView } from '../../components/animated/FadeInView';
-import { ParallaxBackground } from '../../components/animated/ParallaxBackground';
-import { colors, spacing, FONT_FAMILIES } from '../../theme';
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import { colors, spacing, FONT_FAMILIES, UI } from '../../theme';
 import { generateInsights, type Insight } from '../../services/gemini';
 
 interface ViewReflectionScreenProps {
@@ -52,7 +52,7 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
           icon: 'people',
           title: 'Social connection',
           description: 'You shared meaningful moments with others.',
-          color: '#157B7B',
+          color: colors.primaryTeal,
         },
         {
           icon: 'flash',
@@ -81,13 +81,9 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
   };
 
   return (
-    <ParallaxBackground
-      source={require('../../../assets/reflection_background.png')}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <PaperBackground variant="reflect">
       <BackButton onPress={handleBack} />
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.content}
@@ -97,7 +93,11 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
           <FadeInView delay={50} style={styles.header}>
             <View>
               <Text style={styles.title}>Your reflection</Text>
-              <Text style={styles.date}>Today at 11:04 PM</Text>
+              <Text style={styles.date}>Today at{' '}
+                {new Date().toLocaleTimeString([], {
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })}</Text>
             </View>
           </FadeInView>
 
@@ -162,7 +162,7 @@ const ViewReflectionScreen: React.FC<ViewReflectionScreenProps> = ({
           </FadeInView>
         </ScrollView>
       </SafeAreaView>
-    </ParallaxBackground>
+    </PaperBackground>
   );
 };
 
@@ -178,17 +178,14 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
+    paddingTop: 56,
     paddingBottom: spacing.xxxl,
   },
   header: {
     marginBottom: spacing.xl,
   },
   title: {
-    fontSize: 42,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.screenTitle,
     marginBottom: spacing.xs,
   },
   date: {
@@ -201,10 +198,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   sectionTitle: {
-    fontSize: 24,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.sectionTitle,
     marginBottom: spacing.xs,
   },
   sectionSubtitle: {
@@ -218,11 +212,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   insightCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.3)',
-    borderRadius: 16,
+    ...UI.card,
     padding: spacing.lg,
-    borderWidth: 1,
-    borderColor: 'rgba(59, 36, 24, 0.1)',
   },
   insightIconContainer: {
     width: 48,

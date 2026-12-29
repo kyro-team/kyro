@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { KyroScoreBadge } from '../plan/KyroScoreBadge';
-import { colors, spacing, radii, shadows, FONT_FAMILIES } from '../../theme';
+import { Grain } from '../layout/PaperBackground';
+import { colors, spacing, radii, shadows, FONT_FAMILIES, UI } from '../../theme';
 
 interface ThisWeekCardProps {
   dateRange: string;
@@ -26,32 +27,28 @@ export const ThisWeekCard: React.FC<ThisWeekCardProps> = ({
 }) => {
   return (
     <View style={styles.card}>
+      <Grain radius={24} />
       {/* Header */}
-      <Text style={styles.title}>This Week</Text>
+      <Text style={styles.title}>Last Week</Text>
       <Text style={styles.dateRange}>{dateRange}</Text>
-      <Text style={styles.scrollHint}>Scroll for more information!</Text>
 
       {/* Current Kyro Section */}
       <View style={styles.kyroSection}>
-        <Text style={styles.kyroTitle}>CURRENT KYRO</Text>
+        <Text style={styles.kyroTitle}>AVERAGE KYRO</Text>
 
         <View style={styles.scoreRow}>
           <KyroScoreBadge score={score} size="large" />
 
           <View style={styles.scoreInfo}>
-            <Text style={styles.scoreDescription}>{scoreDescription}</Text>
-
-            <View style={styles.changeRow}>
-              <Text style={styles.scoreChange}>
-                {scoreChange > 0 ? '+' : ''}{scoreChange} from last week
-              </Text>
-            </View>
-
-            <TouchableOpacity onPress={onScoreInfoPress}>
-              <Text style={styles.calculatedLink}>How is this calculated?</Text>
-            </TouchableOpacity>
+            <Text style={styles.scoreChange}>
+              {scoreChange > 0 ? '+' : ''}{scoreChange} from the week before
+            </Text>
+            <Text style={styles.calculatedLink} accessibilityRole="button" onPress={onScoreInfoPress}>
+              What does this score mean?
+            </Text>
           </View>
         </View>
+        <Text style={styles.scoreDescription}>{scoreDescription}</Text>
       </View>
 
       {/* Green Zone Section */}
@@ -71,41 +68,28 @@ export const ThisWeekCard: React.FC<ThisWeekCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.paperMid,
-    borderRadius: radii.xxl,
+    ...UI.card,
     padding: spacing.lg,
     marginBottom: spacing.lg,
-    ...shadows.card,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700',
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    marginBottom: spacing.xs,
+    ...UI.sectionTitle,
+    marginBottom: spacing.md,
   },
   dateRange: {
     fontSize: 14,
     fontWeight: '500',
     fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  scrollHint: {
-    fontSize: 14,
-    fontWeight: '400',
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textPrimary,
-    opacity: 0.7,
-    marginBottom: spacing.xl,
+    marginBottom: spacing.md,
   },
 
   // Kyro Score Section
   kyroSection: {
-    backgroundColor: colors.paperLight,
-    borderRadius: radii.xl,
     padding: spacing.lg,
     marginBottom: spacing.lg,
+    backgroundColor: colors.paperMid,
+    borderRadius: 12,
   },
   kyroTitle: {
     fontSize: 12,
@@ -117,7 +101,7 @@ const styles = StyleSheet.create({
   },
   scoreRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: spacing.md,
   },
   scoreInfo: {
@@ -129,13 +113,10 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.dmSansRegular,
     color: colors.textPrimary,
     lineHeight: 20,
-    marginBottom: spacing.sm,
-  },
-  changeRow: {
-    marginBottom: spacing.xs,
+    marginTop: spacing.md,
   },
   scoreChange: {
-    fontSize: 14,
+    fontSize: 18,
     fontWeight: '600',
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
@@ -144,18 +125,18 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     fontFamily: FONT_FAMILIES.dmSansMedium,
-    color: colors.primaryTeal,
+    color: colors.textPrimary,
+    paddingVertical: spacing.sm,
     textDecorationLine: 'underline',
   },
 
   // Green Zone Section
   greenZoneContainer: {
     position: 'relative',
-    backgroundColor: colors.paperLight,
-    borderRadius: radii.xl,
     padding: spacing.lg,
     overflow: 'hidden',
-    minHeight: 200,
+    backgroundColor: colors.paperMid,
+    borderRadius: 12,
   },
   greenBlob: {
     position: 'absolute',

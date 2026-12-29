@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     ...shadows.card,
   },
   userBubble: {
-    backgroundColor: colors.paperLight,
+    backgroundColor: colors.paperMid,
     alignSelf: 'flex-end',
     ...shadows.card,
   },

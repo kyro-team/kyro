@@ -2,14 +2,11 @@
    IMPORTS & SETUP
 -------------------------------------------------------- */
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { EXPO_PUBLIC_GEMINI_API_KEY } from "@env";
 import { supabase } from "../lib/supabase";
 import type {
   ReflectionItem,
   ReflectionSession,
 } from "../../types/reflections";
-
-console.log("Gemini key:", process.env.EXPO_PUBLIC_GEMINI_API_KEY);
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
@@ -94,70 +91,76 @@ Your task:
   }
 }
 
-// /* -------------------------------------------------------
-//    INSIGHT CARDS (unchanged)
-// -------------------------------------------------------- */
-// export interface Insight {
-//   icon: string;
-//   title: string;
-//   description: string;
-//   color: string;
-// }
+/* -------------------------------------------------------
+   INSIGHT CARDS
+-------------------------------------------------------- */
+export interface Insight {
+  icon: string;
+  title: string;
+  description: string;
+  color: string;
+}
 
-// export async function generateInsights(
-//   reflections: string[],
-//   userMessages: string[]
-// ): Promise<Insight[]> {
-//   try {
-//     const combinedReflections = reflections.join("\n");
-//     const combinedMessages = userMessages.join("\n");
+export async function generateInsights(
+  reflections: string[],
+  userMessages: string[]
+): Promise<Insight[]> {
+  try {
+    const combinedReflections = reflections.join("\n");
+    const combinedMessages = userMessages.join("\n");
 
-//     const prompt = `
-// Create 3 insight cards based on the user's day.
+    const prompt = `
+Create 3 insight cards based on the user's day.
 
-// Return JSON in this shape:
-// [
-//   { "icon": "people", "title": "Social Joy", "description": "..." },
-//   ...
-// ]
-// `;
+What the user said:
+${combinedMessages}
 
-//     const result = await model.generateContent(prompt);
-//     const cleaned = cleanJsonResponse(result.response.text());
-//     const parsed = JSON.parse(cleaned);
+Reflections:
+${combinedReflections}
 
-//     const colors = ["#157B7B", "#C17B5E", "#8B6F47"];
+Return JSON in this shape:
+[
+  { "icon": "people", "title": "Social Joy", "description": "..." },
+  ...
+]
+`;
 
-//     return parsed.map((item: any, index: number) => ({
-//       icon: item.icon || "star",
-//       title: item.title || `Insight ${index + 1}`,
-//       description: item.description || "A meaningful observation.",
-//       color: colors[index],
-//     }));
-//   } catch (err) {
-//     console.error("Insight card generation error:", err);
-//     return [
-//       {
-//         icon: "people",
-//         title: "Social connection",
-//         description: "You shared meaningful moments with others.",
-//         color: "#157B7B",
-//       },
-//       {
-//         icon: "flash",
-//         title: "Energy levels",
-//         description: "You noticed patterns in your energy and mood.",
-//         color: "#C17B5E",
-//       },
-//       {
-//         icon: "star",
-//         title: "Daily reflection",
-//         description: "You took time to think about your experiences.",
-//         color: "#8B6F47",
-//       },
-//     ];
-//   }
-// }
+    const result = await model.generateContent(prompt);
+    const cleaned = cleanJsonResponse(result.response.text());
+    const parsed = JSON.parse(cleaned);
+
+    const colors = ["#157B7B", "#C17B5E", "#8B6F47"];
+
+    return parsed.map((item: Partial<Insight>, index: number) => ({
+      icon: item.icon || "star",
+      title: item.title || `Insight ${index + 1}`,
+      description: item.description || "A meaningful observation.",
+      color: colors[index % colors.length],
+    }));
+  } catch (err) {
+    console.error("Insight card generation error:", err);
+    return [
+      {
+        icon: "people",
+        title: "Social connection",
+        description: "You shared meaningful moments with others.",
+        color: "#157B7B",
+      },
+      {
+        icon: "flash",
+        title: "Energy levels",
+        description: "You noticed patterns in your energy and mood.",
+        color: "#C17B5E",
+      },
+      {
+        icon: "star",
+        title: "Daily reflection",
+        description: "You took time to think about your experiences.",
+        color: "#8B6F47",
+      },
+    ];
+  }
+}
 
 /* -------------------------------------------------------
    SPEECH → TRANSCRIPTION (unchanged)
@@ -321,7 +324,6 @@ export async function saveReflectionSession({
       context_info: it.context_info ?? null,
     })),
   };
-  console.log("RPC payload:", JSON.stringify(payload, null, 2));
 
   const { data, error } = await supabase
     .schema("public")

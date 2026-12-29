@@ -31,8 +31,8 @@ export const ChatInputBar: React.FC<ChatInputBarProps> = ({
           maxLength={500}
         />
         {showSendButton && (
-          <TouchableOpacity onPress={onSend} style={styles.sendButton}>
-            <Ionicons name="checkmark" size={24} color="#FFFFFF" />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Send" onPress={onSend} style={styles.sendButton}>
+            <Ionicons name="arrow-up" size={24} color={colors.textOnDark} />
           </TouchableOpacity>
         )}
       </View>
@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#308B85',
+    backgroundColor: colors.primaryTeal,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: spacing.sm,

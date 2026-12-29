@@ -1,11 +1,15 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { colors, spacing, FONT_FAMILIES } from "../../theme";
+import { AnimatedPressable } from "../animated/AnimatedPressable";
+import { PrimaryButton } from "../chat/PrimaryButton";
 
 export interface Suggestion {
   id: string;
-  icon: string;
   text: string;
+  /** Says what the button does. Defaults to "Add". */
+  actionLabel?: string;
 }
 
 interface SuggestionCardProps {
@@ -14,89 +18,28 @@ interface SuggestionCardProps {
   onDismiss: () => void;
 }
 
-export const SuggestionCard: React.FC<SuggestionCardProps> = ({
-  suggestion,
-  onAdd,
-  onDismiss,
-}) => {
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={onDismiss} style={styles.closeButton}>
-          <Text style={styles.closeIcon}>✕</Text>
-        </TouchableOpacity>
-      </View>
-      <Text style={styles.text}>{suggestion.text}</Text>
-      <TouchableOpacity onPress={onAdd} style={styles.addButton}>
-        <Text style={styles.addButtonText}>Add</Text>
-      </TouchableOpacity>
-    </View>
-  );
-};
+export const SuggestionCard: React.FC<SuggestionCardProps> = ({ suggestion, onAdd, onDismiss }) => (
+  <View style={styles.card}>
+    <AnimatedPressable
+      onPress={onDismiss}
+      hitSlop={12}
+      style={styles.close}
+      accessibilityRole="button"
+      accessibilityLabel="Dismiss suggestion"
+    >
+      <Ionicons name="close" size={16} color={colors.textOnDark} />
+    </AnimatedPressable>
+    <Text style={styles.text}>{suggestion.text}</Text>
+    <PrimaryButton label={suggestion.actionLabel ?? "Add"} onPress={onAdd} style={styles.add} />
+  </View>
+);
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.paperLight,
-    opacity: 0.7,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-    shadowOpacity: 0.12,
-    shadowRadius: 1,
-    shadowOffset: { width: 3, height: 3 },
+  card: { backgroundColor: colors.paperMid, borderRadius: 16, padding: spacing.md },
+  close: {
+    position: "absolute", top: -10, left: -10, zIndex: 1, width: 26, height: 26, borderRadius: 13,
+    alignItems: "center", justifyContent: "center", backgroundColor: colors.textPrimary,
   },
-  header: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    marginBottom: 8,
-  },
-
-  iconContainer: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.textPrimary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  icon: {
-    fontSize: 16,
-    color: "#FFFFFF",
-  },
-  closeButton: {
-    position: "absolute",
-    top: -24,
-    right: -24,
-    width: 24,
-    height: 24,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.backgroundBrown,
-    margin: 4,
-    borderRadius: 12,
-  },
-  closeIcon: {
-    fontSize: 18,
-    fontWeight: "400",
-    color: "#FFFFFF",
-  },
-  text: {
-    fontSize: 14,
-    fontWeight: "400",
-    color: colors.textPrimary,
-    lineHeight: 20,
-    marginBottom: 12,
-  },
-  addButton: {
-    backgroundColor: "#308B85",
-    borderRadius: 20,
-    paddingVertical: 8,
-    paddingHorizontal: 20,
-    alignSelf: "flex-end",
-  },
-  addButtonText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#FFFFFF",
-  },
+  text: { fontSize: 15, lineHeight: 21, fontFamily: FONT_FAMILIES.dmSansMedium, color: colors.textPrimary },
+  add: { alignSelf: "flex-end", minHeight: 40, paddingVertical: 8, marginTop: spacing.sm },
 });

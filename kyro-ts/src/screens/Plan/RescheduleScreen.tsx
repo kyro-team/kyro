@@ -5,18 +5,39 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  ImageBackground,
   Modal,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
+import { PrimaryButton } from "../../components/chat/PrimaryButton";
+import { DayTimeline } from "../../components/calendar/DayTimeline";
+import { PaperBackground } from "../../components/layout/PaperBackground";
+import {
+  CURRENT_TIME,
+  DayEvent,
+  formatRange,
+  removeEvent,
+  rescheduleEvent,
+  toMinutes,
+  toTime,
+  useTodayEvents,
+} from "../../data/today";
+import { explain, forecast, suggestTime } from "../../data/energy";
+import { colors, spacing, FONT_FAMILIES, UI } from "../../theme";
 
 interface RescheduleScreenProps {
   navigation: any;
   route: any;
 }
+
+function dateAt(time: string) {
+  const date = new Date();
+  date.setHours(0, toMinutes(time), 0, 0);
+  return date;
+}
+
+const timeOf = (date: Date) => toTime(date.getHours() * 60 + date.getMinutes());
 
 type PickerType = "startDate" | "startTime" | "endDate" | "endTime" | null;
 
@@ -24,12 +45,15 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
   navigation,
   route,
 }) => {
-  const event = route.params?.event;
+  const events = useTodayEvents();
+  // Keep the event as it was when the screen opened, so it doesn't jump after confirming
+  const [event] = useState(() => events.find((e) => e.id === route.params?.eventId));
+  const others = events.filter((e) => e.id !== event?.id && toMinutes(e.end) > toMinutes(CURRENT_TIME));
 
-  const [startDate, setStartDate] = useState(new Date());
-  const [endDate, setEndDate] = useState(
-    new Date(new Date().getTime() + 90 * 60000)
-  );
+  // Start from the best free time, or the current one if nothing beats it
+  const [suggested] = useState(() => (event ? suggestTime(event, events, CURRENT_TIME) : null));
+  const [startDate, setStartDate] = useState(() => dateAt((suggested ?? event)?.start ?? CURRENT_TIME));
+  const [endDate, setEndDate] = useState(() => dateAt((suggested ?? event)?.end ?? CURRENT_TIME));
 
   // Temporary states for picker values before "Done" is pressed
   const [tempDate, setTempDate] = useState(new Date());
@@ -39,16 +63,46 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
     navigation.goBack();
   };
 
-  const handleConfirm = () => {
-    const oldScore = event?.kyroScore || 50;
-    const newScore = oldScore + 15;
+  const endsBeforeStart = endDate <= startDate;
 
-    navigation.navigate("ScoreUpdate", {
-      event,
-      oldScore,
-      newScore,
-      scoreDiff: 15,
-    });
+  // The chosen day drawn to scale. Other events only show if it's still today
+  const isToday = startDate.toDateString() === new Date().toDateString();
+  const sameDay = startDate.toDateString() === endDate.toDateString();
+  const moved = event && { ...event, start: timeOf(startDate), end: timeOf(endDate) };
+  const shown: Pick<DayEvent, "id" | "start" | "end" | "title">[] = isToday ? [...others] : [];
+  if (moved && sameDay && !endsBeforeStart) shown.push(moved);
+
+  // Score the time being picked, as it's being picked
+  const result = moved && forecast(moved, isToday ? events : []);
+  const oldScore = event?.kyroScore ?? 0;
+  const newScore = result?.score ?? 0;
+  const diff = newScore - oldScore;
+  const unchanged = isToday && moved?.start === event?.start && moved?.end === event?.end;
+  const reason = !result
+    ? ""
+    : !isToday
+      ? "Kyro has no other events that day, so this is your usual score."
+      : unchanged && !suggested
+        ? "This is already your best time today."
+        : explain(result);
+  const isPast = startDate < (isToday ? dateAt(CURRENT_TIME) : new Date());
+  const problem = endsBeforeStart
+    ? "The end time needs to be after the start time."
+    : !sameDay
+      ? "Start and end need to be on the same day."
+      : isPast && !unchanged
+        ? "That time has already passed."
+        : null;
+
+  const handleConfirm = () => {
+    if (!event) return navigation.goBack();
+    if (isToday) {
+      rescheduleEvent(event.id, { start: timeOf(startDate), end: timeOf(endDate) });
+    } else {
+      removeEvent(event.id); // moved off today's plan
+    }
+    // Replace, so Back can't reopen a form that was already submitted
+    navigation.replace("ScoreUpdate", { oldScore, newScore, scoreDiff: diff });
   };
 
   const formatTime = (date: Date) => {
@@ -75,7 +129,7 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
       "November",
       "December",
     ];
-    return `${months[date.getMonth()]}, ${date.getDate()}`;
+    return `${months[date.getMonth()]} ${date.getDate()}`;
   };
 
   const openPicker = (type: PickerType) => {
@@ -107,16 +161,12 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
   };
 
   return (
-    <ImageBackground
-      source={require("../../../assets/paper-texture.jpg")}
-      style={styles.background}
-      resizeMode="cover"
-    >
+    <PaperBackground>
       <View style={styles.container}>
         <SafeAreaView style={styles.safeArea} edges={["top"]}>
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity onPress={handleBack} style={styles.backButton}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back" onPress={handleBack} style={styles.backButton}>
               <Ionicons
                 name="arrow-back"
                 size={32}
@@ -128,13 +178,15 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
             <View style={styles.headerScoreBadge}>
               <View style={styles.scoreCircle}>
                 <Text style={styles.scoreNumber}>
-                  {(event?.kyroScore || 50) + 15}
+                  {problem ? "–" : newScore}
                 </Text>
                 <Text style={styles.scoreLabel}>KYRO</Text>
               </View>
-              <View style={styles.scoreDiffBadge}>
-                <Text style={styles.scoreDiffText}>+15</Text>
-              </View>
+              {diff !== 0 && !problem && (
+                <View style={[styles.scoreDiffBadge, diff < 0 && styles.scoreDiffDown]}>
+                  <Text style={styles.scoreDiffText}>{diff > 0 ? `+${diff}` : `−${-diff}`}</Text>
+                </View>
+              )}
             </View>
           </View>
 
@@ -144,30 +196,32 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
             showsVerticalScrollIndicator={false}
           >
             {/* Event Title */}
-            <Text style={styles.eventTitle}>
-              {event?.title || "Coffee Chat"}
+            <Text style={styles.eventTitle} numberOfLines={1} adjustsFontSizeToFit>
+              {event?.title ?? "Reschedule"}
             </Text>
 
             {/* Timeline Card */}
             <View style={styles.timelineCard}>
-              {/* Other Events */}
-              <View style={styles.otherEvent}>
-                <Text style={styles.otherEventTitle}>Client Call</Text>
-                <Text style={styles.otherEventTime}>[10:00am - 11:00am]</Text>
-              </View>
-
-              <View style={styles.otherEvent}>
-                <Text style={styles.otherEventTitle}>Hiring Interview</Text>
-                <Text style={styles.otherEventTime}>[11:00am - 12:00pm]</Text>
-              </View>
-
-              {/* Current Event - Highlighted */}
-              <View style={styles.currentEventHighlight}>
-                <Text style={styles.currentEventTitle}>
-                  {event?.title || "Coffee Chat w/ Song"}
-                </Text>
-              </View>
+              <DayTimeline
+                events={shown}
+                minuteHeight={0.85}
+                gutter={42}
+                labelColor={colors.textOnDark}
+                renderEvent={(item, height) => {
+                  const moving = item.id === event?.id;
+                  return (
+                    <View style={[styles.slot, height < 44 && styles.slotShort, moving && styles.slotMoving]}>
+                      <Text style={styles.slotTitle} numberOfLines={1}>{item.title}</Text>
+                      <Text style={styles.slotTime} numberOfLines={1}>
+                        {moving && !unchanged && height >= 44 ? "New time: " : ""}{formatRange(item)}
+                      </Text>
+                    </View>
+                  );
+                }}
+              />
             </View>
+
+            {!problem && <Text style={styles.reason}>{reason}</Text>}
 
             {/* Reschedule To Section */}
             <Text style={styles.sectionTitle}>Reschedule to:</Text>
@@ -207,12 +261,13 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
             </View>
 
             {/* Confirm Button */}
-            <TouchableOpacity
-              style={styles.confirmButton}
+            {problem && <Text style={styles.error}>{problem}</Text>}
+            <PrimaryButton
+              label="Confirm new time"
               onPress={handleConfirm}
-            >
-              <Text style={styles.confirmButtonText}>Confirm</Text>
-            </TouchableOpacity>
+              disabled={!!problem || unchanged}
+              style={styles.confirmButton}
+            />
           </ScrollView>
         </SafeAreaView>
 
@@ -254,7 +309,7 @@ const RescheduleScreen: React.FC<RescheduleScreenProps> = ({
           </View>
         </Modal>
       </View>
-    </ImageBackground>
+    </PaperBackground>
   );
 };
 
@@ -283,14 +338,12 @@ const styles = StyleSheet.create({
     position: "relative",
   },
   scoreCircle: {
+    ...UI.card,
     width: 70,
     height: 70,
-    borderRadius: 35,
-    borderWidth: 3,
-    borderColor: colors.textPrimary,
-    backgroundColor: colors.primaryTeal,
     alignItems: "center",
     justifyContent: "center",
+    borderRadius: 35,
   },
   scoreNumber: {
     fontSize: 24,
@@ -307,20 +360,19 @@ const styles = StyleSheet.create({
   },
   scoreDiffBadge: {
     position: "absolute",
-    top: -5,
-    right: -10,
+    top: -8,
+    left: -30,
     backgroundColor: colors.primaryTeal,
-    borderWidth: 2,
-    borderColor: colors.textPrimary,
     borderRadius: 15,
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
+  scoreDiffDown: { backgroundColor: colors.error },
   scoreDiffText: {
     fontSize: 14,
     fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    color: colors.textOnDark,
   },
   scrollView: {
     flex: 1,
@@ -330,55 +382,36 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   eventTitle: {
-    fontSize: 36,
-    fontWeight: "700",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.screenTitle,
     marginBottom: spacing.lg,
   },
   timelineCard: {
     backgroundColor: colors.primaryTeal,
     borderRadius: 20,
-    borderWidth: 3,
-    borderColor: colors.textPrimary,
-    padding: spacing.md,
-    marginBottom: spacing.xl,
-  },
-  otherEvent: {
-    backgroundColor: colors.paperMid,
-    borderRadius: 12,
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
-  otherEventTitle: {
-    fontSize: 16,
-    fontWeight: "600",
+  reason: {
+    fontSize: 15,
+    lineHeight: 21,
     fontFamily: FONT_FAMILIES.dmSansSemiBold,
     color: colors.textPrimary,
-    marginBottom: 2,
+    marginBottom: spacing.md,
   },
-  otherEventTime: {
-    fontSize: 12,
-    fontWeight: "400",
-    fontFamily: FONT_FAMILIES.dmSansRegular,
-    color: colors.textSecondary,
+  slot: {
+    flex: 1,
+    justifyContent: "center",
+    backgroundColor: colors.paperMid,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    overflow: "hidden",
   },
-  currentEventHighlight: {
-    backgroundColor: colors.paperLight,
-    borderRadius: 12,
-    padding: spacing.md,
-  },
-  currentEventTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    fontFamily: FONT_FAMILIES.dmSansSemiBold,
-    color: colors.textPrimary,
-  },
+  slotShort: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.sm },
+  slotMoving: { backgroundColor: colors.paperLight },
+  slotTitle: { flexShrink: 1, fontSize: 15, lineHeight: 20, fontFamily: FONT_FAMILIES.dmSansSemiBold, color: colors.textPrimary },
+  slotTime: { fontSize: 12, lineHeight: 16, fontFamily: FONT_FAMILIES.dmSansMedium, color: colors.textPrimary },
   sectionTitle: {
-    fontSize: 24,
-    fontWeight: "700",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
+    ...UI.sectionTitle,
     marginBottom: spacing.md,
   },
   timeRow: {
@@ -395,24 +428,20 @@ const styles = StyleSheet.create({
     width: 60,
   },
   dateButton: {
+    ...UI.card,
     flex: 1,
-    backgroundColor: colors.paperMid,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    borderRadius: 12,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     alignItems: "center",
+    borderRadius: 12,
   },
   timeButton: {
-    backgroundColor: colors.paperMid,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    borderRadius: 12,
+    ...UI.card,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     minWidth: 100,
     alignItems: "center",
+    borderRadius: 12,
   },
   buttonText: {
     fontSize: 16,
@@ -420,27 +449,8 @@ const styles = StyleSheet.create({
     fontFamily: FONT_FAMILIES.dmSansMedium,
     color: colors.textPrimary,
   },
-  confirmButton: {
-    backgroundColor: colors.primaryTeal,
-    borderWidth: 2.5,
-    borderColor: colors.textPrimary,
-    borderRadius: 100,
-    paddingVertical: spacing.md,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: spacing.xl,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  confirmButtonText: {
-    fontSize: 18,
-    fontWeight: "700",
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.paperLight,
-  },
+  confirmButton: { marginTop: spacing.sm },
+  error: { fontSize: 15, lineHeight: 21, fontFamily: FONT_FAMILIES.dmSansBold, color: colors.error },
   modalOverlay: {
     flex: 1,
     justifyContent: "flex-end",

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, ViewStyle } from 'react-native';
-import { colors, spacing, borderRadius, shadows } from '../../theme';
+import { Grain } from '../layout/PaperBackground';
+import { colors, spacing, borderRadius, shadows, UI } from '../../theme';
 
 interface ChatBubbleProps {
   children: React.ReactNode;
@@ -10,6 +11,7 @@ interface ChatBubbleProps {
 export const ChatBubble: React.FC<ChatBubbleProps> = ({ children, style }) => {
   return (
     <View style={[styles.bubble, style]}>
+      <Grain radius={24} />
       {children}
     </View>
   );
@@ -17,9 +19,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({ children, style }) => {
 
 const styles = StyleSheet.create({
   bubble: {
-    backgroundColor: colors.paperLight,
-    borderRadius: 28,
+    ...UI.card,
     padding: spacing.lg,
-    ...shadows.card,
   },
 });

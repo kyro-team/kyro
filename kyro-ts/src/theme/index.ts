@@ -56,8 +56,6 @@ export const COMPONENT_STYLES = {
     paddingHorizontal: 50,
     paddingVertical: 18,
     borderRadius: RADII.pill,
-    borderWidth: 2.5,
-    borderColor: COLORS.darkBrown,
     ...SHADOWS.medium,
   },
 
@@ -82,6 +80,54 @@ export const COMPONENT_STYLES = {
     alignItems: "center" as const,
     justifyContent: "center" as const,
     ...SHADOWS.medium,
+  },
+} as const;
+
+// ============================================================================
+// SHARED UI (styled from the Figma "Full Flow Revised (v2)")
+// Shape comes from fill + soft shadow. No outlines.
+// ============================================================================
+
+export const UI = {
+  screenTitle: {
+    fontSize: 36,
+    lineHeight: 42,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: COLORS.text.primary,
+    letterSpacing: -0.5,
+  },
+  sectionTitle: {
+    fontSize: 24,
+    lineHeight: 30,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: COLORS.text.primary,
+  },
+  card: {
+    backgroundColor: COLORS.paperBeige,
+    borderRadius: 24,
+    ...SHADOWS.low,
+  },
+  // Primary action: deep teal pill, cream label (5:1 contrast)
+  buttonPrimary: {
+    backgroundColor: COLORS.primaryTeal,
+    borderRadius: RADII.pill,
+    ...SHADOWS.low,
+  },
+  // Secondary action: paper pill, dark label
+  buttonSecondary: {
+    backgroundColor: COLORS.paperBeige,
+    borderRadius: RADII.pill,
+    ...SHADOWS.low,
+  },
+  buttonLabel: {
+    fontSize: 16,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: COLORS.text.primary,
+  },
+  buttonLabelPrimary: {
+    fontSize: 16,
+    fontFamily: FONT_FAMILIES.dmSansBold,
+    color: COLORS.cream,
   },
 } as const;
 
@@ -200,8 +246,8 @@ export const colors = {
   textPrimary: COLORS.text.primary,
   textSecondary: COLORS.text.secondary,
   textMuted: COLORS.text.muted,
-  textOnDark: COLORS.paperBeige,
-  textOnGradient: COLORS.paperBeige,
+  textOnDark: COLORS.cream,
+  textOnGradient: COLORS.cream,
   success: COLORS.primaryTeal,
   warning: COLORS.accentRed,
   error: COLORS.accentRed,

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, spacing, radii, shadows, FONT_FAMILIES } from '../../theme';
+import { Grain } from '../layout/PaperBackground';
+import { colors, spacing, radii, shadows, FONT_FAMILIES, UI } from '../../theme';
 
 interface InsightCardProps {
   title: string;
@@ -15,6 +16,7 @@ export const InsightCard: React.FC<InsightCardProps> = ({
 }) => {
   return (
     <View style={styles.card}>
+      <Grain radius={24} />
       {/* Colored blob on the left */}
       <View style={[styles.blob, { backgroundColor: accentColor }]} />
 
@@ -28,20 +30,19 @@ export const InsightCard: React.FC<InsightCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.paperMid,
-    borderRadius: radii.xl,
+    ...UI.card,
     padding: spacing.lg,
     paddingLeft: 0,
     marginBottom: spacing.md,
     flexDirection: 'row',
     overflow: 'hidden',
-    ...shadows.card,
   },
   blob: {
-    width: 80,
-    height: 120,
-    borderTopRightRadius: 60,
-    borderBottomRightRadius: 60,
+    width: 48,
+    height: 96,
+    alignSelf: 'center',
+    borderTopRightRadius: 48,
+    borderBottomRightRadius: 48,
     marginRight: spacing.md,
   },
   content: {

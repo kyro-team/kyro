@@ -12,7 +12,8 @@ import Profile from "../screens/Profile";
 
 import { ChatNavigator } from "./ChatNavigator";
 import { PlanNavigator } from "./PlanNavigator";
-import { colors } from "../theme";
+import { Grain } from "../components/layout/PaperBackground";
+import { colors, FONT_FAMILIES } from "../theme";
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -35,10 +36,10 @@ const TabIcon: React.FC<TabIconProps> = ({ focused, iconName, label }) => {
       <Ionicons
         name={iconName}
         size={28}
-        color={focused ? "#3D2817" : "#9B9187"}
+        color={focused ? colors.textPrimary : "#5F5442"}
       />
       <Text
-        style={[styles.tabLabel, { color: focused ? "#3D2817" : "#9B9187" }]}
+        style={[styles.tabLabel, { color: focused ? colors.textPrimary : "#5F5442" }]}
       >
         {label}
       </Text>
@@ -54,6 +55,8 @@ export const RootNavigatorTabs: React.FC = () => {
         headerShown: false,
         tabBarShowLabel: false,
         tabBarStyle: styles.tabBar,
+        tabBarBackground: () => <Grain />,
+        animation: "fade",
         tabBarHideOnKeyboard: true,
       }}
     >
@@ -61,8 +64,9 @@ export const RootNavigatorTabs: React.FC = () => {
         name="Talk"
         component={ChatNavigator}
         options={{
+          tabBarAccessibilityLabel: "Chat",
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} iconName="people" label="CHAT" />
+            <TabIcon focused={focused} iconName="chatbubbles" label="CHAT" />
           ),
         }}
       />
@@ -93,7 +97,7 @@ export const RootNavigatorTabs: React.FC = () => {
         component={LearnScreen}
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} iconName="chatbubbles" label="LEARN" />
+            <TabIcon focused={focused} iconName="bulb" label="LEARN" />
           ),
         }}
       />
@@ -127,8 +131,9 @@ const styles = StyleSheet.create({
     minWidth: 70,
   },
   tabLabel: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: "600",
+    fontFamily: FONT_FAMILIES.dmSansSemiBold,
     letterSpacing: 0.2,
   },
 });

@@ -15,6 +15,9 @@ export const BackButton: React.FC<BackButtonProps> = ({ onPress }) => {
       style={styles.button}
       enableHaptics
       hapticType="light"
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel="Back"
     >
       <Ionicons name="arrow-back" size={32} color={colors.textPrimary} />
     </AnimatedPressable>

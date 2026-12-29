@@ -6,31 +6,33 @@
 
 export const COLORS = {
   // Neutrals (Paper Tones)
-  paperBeige: "#E8DCC8",
-  sandTan: "#D4C5A9",
-  darkBrown: "#3D2817",
+  paperBeige: "#DED7BA",
+  sandTan: "#C6BF9A",
+  darkBrown: "#27140A",
   darkerBrown: "#3d2f24",
 
+  cream: "#F6F1DC", // text on teal and rust
+
   // Accents
-  primaryTeal: "#5A9B93",
-  secondaryTeal: "#5F9B94",
-  accentRed: "#D4553B",
+  primaryTeal: "#2F6B6D",
+  secondaryTeal: "#3D7C7D",
+  accentRed: "#87341F",
 
   // Semantic
   text: {
-    primary: "#3D2817",
-    secondary: "#3D2817",
-    muted: "rgba(61, 40, 23, 0.6)",
+    primary: "#27140A",
+    secondary: "#27140A",
+    muted: "rgba(61, 40, 23, 0.8)",
   },
 
   background: {
-    primary: "#E8DCC8",
-    secondary: "#D4C5A9",
-    teal: "#5F9B94",
+    primary: "#DED7BA",
+    secondary: "#C6BF9A",
+    teal: "#3D7C7D",
   },
 
   border: {
-    default: "#3D2817",
+    default: "#27140A",
     light: "rgba(61, 40, 23, 0.2)",
   },
 

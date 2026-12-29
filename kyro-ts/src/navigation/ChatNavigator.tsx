@@ -1,5 +1,6 @@
 import React from 'react';
-import { createStackNavigator, TransitionPresets } from '@react-navigation/stack';
+import { createStackNavigator } from '@react-navigation/stack';
+import { dissolve, DISSOLVE_TIMING } from './transitions';
 import ChatOverviewScreen from '../screens/Chat/ChatOverviewScreen';
 import ChatModeSelectScreen from '../screens/Chat/ChatModeSelectScreen';
 import ChatMicReadyScreen from '../screens/Chat/ChatMicReadyScreen';
@@ -12,6 +13,14 @@ import ChatConfirmationScreen from '../screens/Chat/ChatConfirmationScreen';
 import ChatTextScreen from '../screens/Chat/ChatTextScreen';
 import InputSwitchingScreen from '../screens/Chat/InputSwitchingScreen';
 import ViewReflectionScreen from '../screens/Chat/ViewReflectionScreen';
+import type { ReflectionItem } from '../../types/reflections';
+
+type ReflectionParams = {
+  reflections?: string[];
+  reflectionItems?: ReflectionItem[] | null;
+  userMessages?: string[];
+  transcript?: string;
+};
 
 export type ChatStackParamList = {
   ChatOverview: undefined;
@@ -19,9 +28,9 @@ export type ChatStackParamList = {
   ChatMicReady: undefined;
   ChatListening: undefined;
   ChatAnythingElse: undefined;
-  ChatThinking: { reflections?: string[]; userMessages?: string[] };
-  ChatReflection: { reflections?: string[]; userMessages?: string[] };
-  ChatSave: { reflections?: string[]; userMessages?: string[] };
+  ChatThinking: { userMessages?: string[] };
+  ChatReflection: ReflectionParams;
+  ChatSave: ReflectionParams;
   ChatConfirmation: {
     action: 'deleted' | 'saved';
     reflections?: string[];
@@ -41,31 +50,9 @@ export const ChatNavigator: React.FC = () => {
         headerShown: false,
         cardStyle: { backgroundColor: 'transparent' },
         gestureEnabled: true,
-        ...TransitionPresets.SlideFromRightIOS,
-        transitionSpec: {
-          open: {
-            animation: 'spring',
-            config: {
-              stiffness: 1000,
-              damping: 500,
-              mass: 3,
-              overshootClamping: true,
-              restDisplacementThreshold: 0.01,
-              restSpeedThreshold: 0.01,
-            },
-          },
-          close: {
-            animation: 'spring',
-            config: {
-              stiffness: 1000,
-              damping: 500,
-              mass: 3,
-              overshootClamping: true,
-              restDisplacementThreshold: 0.01,
-              restSpeedThreshold: 0.01,
-            },
-          },
-        },
+        // Screens share one background, so they dissolve like the Figma prototype
+        cardStyleInterpolator: dissolve,
+        transitionSpec: DISSOLVE_TIMING,
       }}
     >
       <Stack.Screen name="ChatOverview" component={ChatOverviewScreen} />
@@ -79,25 +66,15 @@ export const ChatNavigator: React.FC = () => {
       <Stack.Screen
         name="ChatConfirmation"
         component={ChatConfirmationScreen}
-        options={{
-          ...TransitionPresets.ModalFadeTransition,
-          cardStyle: { backgroundColor: 'transparent' },
-        }}
       />
       <Stack.Screen name="ChatText" component={ChatTextScreen} />
       <Stack.Screen
         name="InputSwitching"
         component={InputSwitchingScreen}
-        options={{
-          ...TransitionPresets.ModalFadeTransition,
-        }}
       />
       <Stack.Screen
         name="ViewReflection"
         component={ViewReflectionScreen}
-        options={{
-          ...TransitionPresets.ModalSlideFromBottomIOS,
-        }}
       />
     </Stack.Navigator>
   );

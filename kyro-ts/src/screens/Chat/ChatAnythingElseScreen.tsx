@@ -1,88 +1,30 @@
-// screens/chat/ChatAnythingElseScreen.tsx
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-import { GradientBackground } from "../../components/chat/GradientBackground";
-import { BackButton } from "../../components/chat/BackButton";
-import { CircularActionButton } from "../../components/chat/CircularActionButton";
+import { VoiceControls } from "../../components/chat/VoiceControls";
+import { VoiceScreen } from "../../components/chat/VoiceScreen";
 import { loadSession } from "../../utils/storage";
 
-import { colors, spacing, FONT_FAMILIES } from "../../theme";
-
-interface ChatAnythingElseScreenProps {
-  navigation: any;
-}
-
-const ChatAnythingElseScreen: React.FC<ChatAnythingElseScreenProps> = ({ navigation }) => {
-  const handlePassMessages = async (screen: string) => {
+const ChatAnythingElseScreen: React.FC<{ navigation: any }> = ({ navigation }) => {
+  const handleDone = async () => {
     const session = await loadSession();
-    const userMessages = session?.messages
-      ?.filter((m) => m.isUser)
-      .map((m) => m.text) ?? [];
-
-    navigation.navigate(screen, { userMessages });
-  };
-
-  const handleBack = () => {
-    navigation.goBack();
+    const userMessages = session?.messages?.filter((m) => m.isUser).map((m) => m.text) ?? [];
+    navigation.navigate("ChatThinking", { userMessages });
   };
 
   return (
-    <GradientBackground>
-      <BackButton onPress={handleBack} />
-      
-      <SafeAreaView style={styles.container} edges={["bottom"]}>
-        <View style={styles.content}>
-          <Text style={styles.title}>Anything else?</Text>
-
-          <View style={styles.actionsContainer}>
-            <CircularActionButton
-              icon="chatbubbles"
-              onPress={() => navigation.navigate("InputSwitching", { mode: "chat" })}
-            />
-
-            <CircularActionButton
-              icon="mic"
-              variant="primary"
-              size={100}
-              onPress={() => handlePassMessages("ChatListening")}
-            />
-
-            <CircularActionButton
-              icon="checkmark"
-              onPress={() => handlePassMessages("ChatThinking")}
-            />
-          </View>
-        </View>
-      </SafeAreaView>
-    </GradientBackground>
+    <VoiceScreen
+      title="Anything else?"
+      message="Keep talking, or tap Done and Kyro will sum it up."
+      onBack={() => navigation.goBack()}
+    >
+      <VoiceControls
+        micIcon="mic"
+        micLabel="Keep talking"
+        onMic={() => navigation.navigate("ChatListening")}
+        onType={() => navigation.navigate("InputSwitching", { mode: "chat" })}
+        onDone={handleDone}
+      />
+    </VoiceScreen>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  content: {
-    flex: 1,
-    justifyContent: "flex-end",
-    paddingHorizontal: spacing.xl,
-    paddingBottom: spacing.xl,
-  },
-  title: {
-    fontSize: 42,
-    fontFamily: FONT_FAMILIES.dmSansBold,
-    color: colors.textPrimary,
-    marginBottom: spacing.xl,
-    paddingHorizontal: spacing.sm,
-  },
-  actionsContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-});
 
 export default ChatAnythingElseScreen;
