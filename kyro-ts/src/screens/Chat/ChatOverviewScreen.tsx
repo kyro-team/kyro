@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatBubble } from '../../components/chat/ChatBubble';
 import { PrimaryButton } from '../../components/chat/PrimaryButton';
 import { PaperBackground } from "../../components/layout/PaperBackground";
@@ -11,6 +11,8 @@ interface ChatOverviewScreenProps {
 }
 
 const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) => {
+  // Read the inset directly: on Android, SafeAreaView can apply it late and leave the title under the status bar.
+  const insets = useSafeAreaInsets();
   const activities = [
     'You finished your demo video for CS147.',
     'You went to Big Game!',
@@ -26,7 +28,7 @@ const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) =
 
   return (
     <PaperBackground variant="reflect">
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={[styles.container, { paddingTop: insets.top }]}>
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.content}
@@ -52,7 +54,7 @@ const ChatOverviewScreen: React.FC<ChatOverviewScreenProps> = ({ navigation }) =
             style={styles.button}
           />
         </ScrollView>
-      </SafeAreaView>
+      </View>
     </PaperBackground>
   );
 };

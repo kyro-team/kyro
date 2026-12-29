@@ -126,3 +126,10 @@ kyro-ts/
 We went from interviews and empathy maps to sketches, a paper prototype, usability tests, a medium-fidelity Figma prototype, heuristic evaluations, and this app.
 
 ![Design process, from interviews to the final app](kyro-ts/portfolio%20images/07-design-process.png)
+
+## Team
+
+- **Gabriella U.**: Designer, Developer and User Researcher
+- **Amesha B.**: Developer and User Researcher
+- **Gil S.**: Developer and User Researcher
+- **Bennie N.**: Designer and User Researcher
