@@ -166,7 +166,6 @@ const styles = StyleSheet.create({
   },
   abbreviationText: {
     fontSize: 64,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: 'rgba(0, 0, 0, 0.15)',
   },

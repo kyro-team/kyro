@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
   },
   kyroTitle: {
     fontSize: 12,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     letterSpacing: 1,
@@ -155,7 +154,6 @@ const styles = StyleSheet.create({
   },
   greenZoneTitle: {
     fontSize: 20,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.sm,

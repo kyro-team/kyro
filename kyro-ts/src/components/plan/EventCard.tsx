@@ -90,7 +90,6 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginBottom: spacing.xs,
@@ -115,7 +114,6 @@ const styles = StyleSheet.create({
   },
   scoreNumber: {
     fontSize: 20,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
@@ -140,7 +138,6 @@ const styles = StyleSheet.create({
   },
   reflectText: {
     fontSize: 10,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     letterSpacing: 0.5,

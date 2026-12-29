@@ -98,7 +98,6 @@ const styles = StyleSheet.create({
   },
   scoreDiffText: {
     fontSize: 18,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textOnDark,
   },

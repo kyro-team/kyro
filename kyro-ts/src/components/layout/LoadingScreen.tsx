@@ -91,6 +91,5 @@ const styles = StyleSheet.create({
     fontSize: 56,
     color: "#000",
     letterSpacing: 1,
-    fontWeight: "900",
   },
 });

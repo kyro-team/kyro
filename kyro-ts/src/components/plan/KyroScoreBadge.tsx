@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   score: {
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },

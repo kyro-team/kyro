@@ -88,7 +88,6 @@ const styles = StyleSheet.create({
   },
   bullet: {
     fontSize: 20,
-    fontWeight: '700',
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
     marginRight: spacing.sm,

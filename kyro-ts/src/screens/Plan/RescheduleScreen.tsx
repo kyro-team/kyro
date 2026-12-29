@@ -347,7 +347,6 @@ const styles = StyleSheet.create({
   },
   scoreNumber: {
     fontSize: 24,
-    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
@@ -370,7 +369,6 @@ const styles = StyleSheet.create({
   scoreDiffDown: { backgroundColor: colors.error },
   scoreDiffText: {
     fontSize: 14,
-    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textOnDark,
   },
@@ -473,7 +471,6 @@ const styles = StyleSheet.create({
   },
   pickerTitle: {
     fontSize: 18,
-    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.textPrimary,
   },
@@ -485,7 +482,6 @@ const styles = StyleSheet.create({
   },
   pickerDoneText: {
     fontSize: 16,
-    fontWeight: "700",
     fontFamily: FONT_FAMILIES.dmSansBold,
     color: colors.primaryTeal,
   },

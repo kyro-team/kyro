@@ -131,7 +131,6 @@ const styles = StyleSheet.create({
   optionLabel: {
     fontFamily: 'DMSans_700Bold',
     fontSize: 18,
-    fontWeight: '700',
     color: colors.textPrimary,
     textAlign: 'center',
   },
