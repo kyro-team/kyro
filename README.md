@@ -2,7 +2,7 @@
 
 Kyro is a calendar app that predicts how each event will affect your energy, suggests a better plan, and helps you reflect on your day.
 
-We built it as a React Native mobile app for Stanford CS 147. It won Most Novel Product, Best Concept, and three more awards among 23 teams.
+We built it for Stanford CS 147 as a React Native app that runs on iOS and Android. It won Most Novel Product, Best Concept, and three more awards among 23 teams.
 
 ![Kyro cover](kyro-ts/portfolio%20images/01-cover.png)
 
